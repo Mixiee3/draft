@@ -7,6 +7,7 @@ import { openReport, restartSafe, showLog } from "./actions/support.js";
 import { Icon } from "./icons.jsx";
 import { Plan, Severity } from "./views/settings-recovery.jsx";
 import { dateTime, showSettings, Small } from "./views/settings-parts.jsx";
+import { translated } from "./i18n.js";
 
 const api = window.draft;
 export function StartupRecovery({ issues }) {
@@ -23,7 +24,7 @@ export function StartupRecovery({ issues }) {
       {plan ? <Plan title="Recovery preview" plan={plan} busy={busy} action="Recover" cancel="Back" onRun={recover} onCancel={() => setPlan(null)} /> : (
         <>
           <h5>What happened</h5>
-          <div className="sheet issues">{issues.map((i) => <div key={i.id} className="option issue"><Severity of={i.severity} /><div><b>{i.title}</b><p>{i.detail}</p>{i.repair && <p className="repair">Recovery: {i.repair}</p>}</div></div>)}</div>
+          <div className="sheet issues">{issues.map((i) => <div key={i.id} className="option issue"><Severity of={i.severity} /><div><b>{translated(i.title)}</b><p>{translated(i.detail)}</p>{i.repair && <p className="repair">Recovery: {translated(i.repair)}</p>}</div></div>)}</div>
           <div className="row-buttons"><button type="button" className="button" onClick={() => attempt("Could not open the folder", api.revealVault)}>Show Data Folder</button><button type="button" className="button" disabled={busy} onClick={readOnly}>Open Read-Only</button><button type="button" className="button primary" disabled={busy || !ids.length} onClick={review}>Review Recovery…</button></div>
         </>
       )}

@@ -10,6 +10,7 @@ import { accept, decideLater, partsOf, previewOf, reject } from "./actions/agent
 import { Modal } from "./modal.jsx";
 import { getState } from "./store.js";
 import { cx, StyleThumb } from "./widgets.jsx";
+import { reasonOf } from "./i18n.js";
 
 const AROUND = 2, SHORT = 70;
 const brief = (s) => (s.length > SHORT ? `${s.slice(0, SHORT)}…` : s);
@@ -54,7 +55,7 @@ const Note = ({ part, change, title }) => <section>{title && <h5>{part.documentT
 
 export function AgentReview({ proposal: p }) {
   const [changes, setChanges] = useState(null), [problem, setProblem] = useState(null), [created] = p.edits ?? [];
-  useEffect(() => { previewOf(p).then(setChanges, (e) => setProblem(e.message)); }, [p.id]);
+  useEffect(() => { previewOf(p).then(setChanges, (e) => setProblem(reasonOf(e))); }, [p.id]);
   const parts = Array.isArray(p.parts) || Array.isArray(p.edits) ? partsOf(p) : [], onLibrary = !problem && changesLibrary(p);
   return (
     <Modal close={() => decideLater(p)} className="agent" label="Proposed change">

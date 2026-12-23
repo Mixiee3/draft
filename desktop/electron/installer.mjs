@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cleanEnv, install, installedVersion, isRunning, places, uninstall } from "./install.mjs";
+import { t } from "./texts.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const removing = process.argv.includes("--uninstall"), where = places();
@@ -35,7 +36,7 @@ const calls = {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 440, height: 500, resizable: false, maximizable: false, frame: false, show: false, title: removing ? "Uninstall Draft" : "Install Draft",
+    width: 440, height: 500, resizable: false, maximizable: false, frame: false, show: false, title: t(removing ? "Uninstall Draft" : "Install Draft"),
     icon: path.join(ROOT, "assets/icon.png"), backgroundColor: nativeTheme.shouldUseDarkColors ? "#1f1f20" : "#e9e7e2",
     webPreferences: { preload: path.join(ROOT, "electron/installer-preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
@@ -59,4 +60,4 @@ else app.whenReady().then(() => {
     });
   }
   createWindow();
-}).catch((e) => { dialog.showErrorBox("The installer could not start", e.message); app.exit(1); });
+}).catch((e) => { dialog.showErrorBox(t("The installer could not start"), e.message); app.exit(1); });

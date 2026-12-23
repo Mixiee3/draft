@@ -1,12 +1,13 @@
 // Updates (Updater.swift): checked when asked or once a day, downloaded on a click, installed when the user says so.
 import { getState, setState } from "../store.js";
 import { attempt, confirm, toast } from "./feedback.js";
+import { reasonOf } from "../i18n.js";
 
 const api = window.draft, DAY_MS = 24 * 3600_000, WRITING_MS = 60_000, LAST = "draft-update-check", SKIPPED = "draft-update-skipped";
 export const CHANNELS = [["stable", "Stable"], ["beta", "Beta"], ["development", "Development"]];
 const channel = () => getState().library.settings.updateChannel;
 const set = (patch) => setState((s) => ({ update: { ...s.update, ...patch } }));
-const problemOf = (e) => e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
+const problemOf = reasonOf;
 const show = () => setState({ overlay: { kind: "update" } });
 export const close = () => setState({ overlay: null });
 

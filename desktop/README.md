@@ -76,6 +76,10 @@ It runs LFM2.5, the same models as Draft for Mac, with llama.cpp on this compute
 
 Czech and English dictionaries come with Draft (`assets/dictionaries`), and nothing is fetched at start. On Windows, correct Czech words can still be marked as wrong. Settings › Editor has the other languages; those are downloaded from Google after you agree.
 
+## Languages
+
+Draft is shown in Czech or German when the system is, otherwise in English. The build finds every text in the page's code and translates it (`scripts/i18n`), mostly with the Mac app's own translations. A text only this app has goes into `scripts/i18n/desktop.tsv`; `npm test` lists the ones that are missing. What people write is never translated.
+
 ## Recovery
 
 Settings › Recovery checks the vault for damaged or missing files, repairs what it safely can and undoes a repair. Every file a repair changes is first copied to the vault's `backups` folder. It also makes a backup archive: one `.zip` with a checksum for every file, in the Mac app's layout. When a vault cannot be opened, the start screen offers the same check.

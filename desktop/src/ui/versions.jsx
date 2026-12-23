@@ -9,6 +9,7 @@ import { attempt } from "./actions/feedback.js";
 import { restoreVersion, saveVersion } from "./actions/library.js";
 import { flushDocs } from "./actions/save.js";
 import { Icon } from "./icons.jsx";
+import { plural } from "./i18n.js";
 import { Modal } from "./modal.jsx";
 import { setState, useStore } from "./store.js";
 import { cx } from "./widgets.jsx";
@@ -18,7 +19,6 @@ const KINDS = { added: ["circlePlus", "comes back"], removed: ["minus", "not in 
 const close = () => setState({ overlay: null });
 const sourceOf = (v) => SOURCES[v.source] ?? SOURCES.auto;
 const when = (at) => new Date(at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const TAGS = { add: "ins", del: "del" };
 
 function Change({ icon, label, words, notes = [] }) {
@@ -44,10 +44,10 @@ function Warnings({ check: { linked, recoverable, missing, broken } }) {
   return (
     <div className="sheet restore-check">
       {line("lock", "good", "Block ids are kept as they were in this version, so links into unchanged blocks keep working.")}
-      {linked > 0 && line("link", "warn", `${count(linked, "block")} that other notes link to ${linked === 1 ? "doesn't" : "don't"} exist in this version. Those links are kept and work again if you undo.`)}
-      {recoverable > 0 && line("restore", "", `${count(recoverable, "attachment")} ${recoverable === 1 ? "was" : "were"} moved out as unused; Draft puts ${recoverable === 1 ? "it" : "them"} back.`)}
-      {missing > 0 && line("warning", "warn", `${count(missing, "attachment")} this version uses ${missing === 1 ? "is" : "are"} no longer on this computer and will show as missing.`)}
-      {broken > 0 && line("link", "warn", `${count(broken, "link")} ${broken === 1 ? "points to a note that no longer exists" : "point to notes that no longer exist"}.`)}
+      {linked > 0 && line("link", "warn", plural(linked, "1 block that other notes link to doesn't exist in this version. Those links are kept and work again if you undo.", `${linked} blocks that other notes link to don't exist in this version. Those links are kept and work again if you undo.`))}
+      {recoverable > 0 && line("restore", "", plural(recoverable, "1 attachment was moved out as unused; Draft puts it back.", `${recoverable} attachments were moved out as unused; Draft puts them back.`))}
+      {missing > 0 && line("warning", "warn", plural(missing, "1 attachment this version uses is no longer on this computer and will show as missing.", `${missing} attachments this version uses are no longer on this computer and will show as missing.`))}
+      {broken > 0 && line("link", "warn", plural(broken, "1 link points to a note that no longer exists.", `${broken} links point to notes that no longer exist.`))}
     </div>
   );
 }
@@ -90,7 +90,7 @@ export function Versions({ docId }) {
   };
   return (
     <Modal close={close} className="versions" label="Version History">
-      <div className="panel-head"><div><h3>Version History</h3><small>“{titleOf(meta)}” · {count(list?.length ?? 0, "version")} on this computer</small></div><button type="button" className="button small" disabled={!!readOnly} onClick={async () => { await saveVersion(docId); setTick(tick + 1); }}>Save Version Now</button><button type="button" className="button small" onClick={close}>Done</button></div>
+      <div className="panel-head"><div><h3>Version History</h3><small>“{titleOf(meta)}” · {list?.length ?? 0} version{list?.length === 1 ? "" : "s"} on this computer</small></div><button type="button" className="button small" disabled={!!readOnly} onClick={async () => { await saveVersion(docId); setTick(tick + 1); }}>Save Version Now</button><button type="button" className="button small" onClick={close}>Done</button></div>
       {list?.length === 0 ? <div className="empty-state"><Icon name="history" size={28} /><h2>No versions yet</h2><p>Draft saves a version every 10 minutes while you edit. Use Save Version Now to keep this one.</p></div> : (
         <div className="versions-body">
           <div className="versions-list" onKeyDown={move}>{list?.map((v) => <button key={v.name} type="button" className={cx(picked === v.name && "on")} aria-pressed={picked === v.name} onClick={() => setPicked(v.name)}><b>{when(v.savedAt)}</b><small><Icon name={sourceOf(v)[1]} size={11} /> {sourceOf(v)[0]} · {relativeTime(v.savedAt)}</small></button>)}</div>

@@ -1,5 +1,8 @@
 // Calendar days as `yyyy-MM-dd` keys and natural-language dates typed after "@" (Linking.swift).
-const LABEL_LOCALE = "en-GB";
+const ENGLISH = "en-GB";
+let labelLocale = ENGLISH;
+/** Names days in another language; null is English. */
+export const setDayLocale = (locale) => { labelLocale = locale ?? ENGLISH; };
 const DAY_MS = 86_400_000;
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
@@ -9,7 +12,7 @@ const pad = (n) => String(n).padStart(2, "0");
 const keyOf = (y, m, d) => `${String(y).padStart(4, "0")}-${pad(m)}-${pad(d)}`;
 const utc = (key) => { const [y, m, d] = key.slice(0, 10).split("-").map(Number); return Date.UTC(y, m - 1, d); };
 const fromUtc = (ms) => { const d = new Date(ms); return keyOf(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); };
-const format = (key, options) => new Date(utc(key)).toLocaleDateString(LABEL_LOCALE, { ...options, timeZone: "UTC" }).replace(",", "");
+const format = (key, options) => new Date(utc(key)).toLocaleDateString(labelLocale, { ...options, timeZone: "UTC" }).replace(",", "");
 
 export const isDay = (key) => DAY_KEY.test(key) && fromUtc(utc(key)) === key;
 export const dayKey = (d) => keyOf(d.getFullYear(), d.getMonth() + 1, d.getDate());

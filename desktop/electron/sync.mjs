@@ -7,6 +7,7 @@ import { MassDeletionError } from "../src/core/sync/engine.js";
 import { SyncSetup } from "../src/core/sync/setup.js";
 import { writeAtomic } from "../src/core/vault.js";
 import { SyncStore } from "../src/core/sync/store.js";
+import { t } from "./texts.mjs";
 
 export function syncCalls({ vault, dir, window, companion }) {
   const setup = new SyncSetup({ dir, vault });
@@ -14,7 +15,7 @@ export function syncCalls({ vault, dir, window, companion }) {
   return {
     syncStatus: status,
     syncPickFolder: async () => {
-      const { canceled, filePaths: [folder] } = await dialog.showOpenDialog(window(), { title: "Choose the shared folder", buttonLabel: "Use This Folder", properties: ["openDirectory", "createDirectory"] });
+      const { canceled, filePaths: [folder] } = await dialog.showOpenDialog(window(), { title: t("Choose the shared folder"), buttonLabel: t("Use This Folder"), properties: ["openDirectory", "createDirectory"] });
       return canceled || !folder ? null : { folder, exists: await SyncStore.exists(folder) };
     },
     syncStart: async (folder, key) => {
@@ -24,7 +25,7 @@ export function syncCalls({ vault, dir, window, companion }) {
     },
     /** The companion for a Mac: one file that runs with Node. */
     syncCompanion: async () => {
-      const { canceled, filePath } = await dialog.showSaveDialog(window(), { title: "Save the companion for Mac", defaultPath: "draft-sync.mjs" });
+      const { canceled, filePath } = await dialog.showSaveDialog(window(), { title: t("Save the companion for Mac"), defaultPath: "draft-sync.mjs" });
       if (canceled || !filePath) return null;
       await writeAtomic(filePath, await fs.readFile(companion));
       return filePath;

@@ -12,6 +12,7 @@ import { Icon } from "../icons.jsx";
 import { cx, Segmented } from "../widgets.jsx";
 import { Plan } from "./settings-recovery.jsx";
 import { dateOnly, dateTime, Fact, Group, Option, Small } from "./settings-parts.jsx";
+import { translated } from "../i18n.js";
 
 const api = window.draft, FILES_SHOWN = 300, BACKUPS_SHOWN = 400, USERS_SHOWN = 3, NAMED = 6;
 const total = (items) => sizeText(items.reduce((n, i) => n + i.bytes, 0));
@@ -73,7 +74,7 @@ function Backup({ item, open, onToggle, onTrash }) {
   return (
     <div className="backup">
       <button type="button" className="option" aria-expanded={open} onClick={onToggle}><Icon name={KIND_ICONS[item.kind]} size={15} /><div><b>{item.docId ? `“${name(item.docId)}” · ${item.source}` : item.source}</b><p>{dateTime(item.at)} · {sizeText(item.bytes)}{STATES[item.state]}</p></div><Icon name={open ? "chevronDown" : "chevronRight"} size={14} /></button>
-      {open && <div className="backup-body"><div className="excerpt">{lines.map((l, i) => <p key={i}>{l}</p>)}</div><div className="row-buttons">
+      {open && <div className="backup-body"><div className="excerpt">{lines.map((l, i) => <p key={i}>{translated(l)}</p>)}</div><div className="row-buttons">
         {canRestore && <Small disabled={!!readOnly && item.kind !== "change"} onClick={() => restore(item, lines)}>{item.kind !== "change" ? "Restore…" : item.state === "writing" ? "Roll Back…" : "Undo This Change…"}</Small>}
         <Small onClick={() => attempt("Could not open the folder", () => api.showBackup(item.path))}>Show in Files</Small>
         <Small danger disabled={item.state === "writing"} onClick={onTrash}>Move to Trash…</Small>
@@ -119,7 +120,7 @@ function MigrationResult({ m }) {
   const schemas = Object.entries(m.docSchemas).map(([k, n]) => `${k} × ${n}`).join(", ");
   return (
     <>
-      <Fact icon={m.ok ? "taskCheck" : "warning"} tone={m.ok ? "good" : "bad"}>{m.ok ? `The copy migrated and read back with nothing lost (${m.documents} notes).` : `${m.problems.length} problems: ${m.problems.slice(0, 3).join("; ")}`}</Fact>
+      <Fact icon={m.ok ? "taskCheck" : "warning"} tone={m.ok ? "good" : "bad"}>{m.ok ? `The copy migrated and read back with nothing lost (${m.documents} notes).` : `${m.problems.length} problems: ${m.problems.slice(0, 3).map(translated).join("; ")}`}</Fact>
       <Fact icon="info">Found: library schema {m.librarySchema ?? "?"}; notes {schemas}</Fact>
       <Fact icon={m.needsMigration ? "upload" : "taskCheck"}>{m.needsMigration ? `Expected changes: ${m.expectedChanges.join("; ")}` : "Already in the current format; nothing would change."}</Fact>
       <Fact icon="info">{m.unknownFields.length ? `Kept as they are (unknown to this Draft): ${m.unknownFields.slice(0, NAMED).join(", ")}` : "No fields this Draft doesn't know."}</Fact>

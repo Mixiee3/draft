@@ -8,11 +8,12 @@ import { rollbackPlan, validateMigration } from "../src/core/migrationcheck.js";
 import { checkVault, journals, movedAssetDirs } from "../src/core/vaultcheck.js";
 import { applyRepair, planLibraryRebuild, planRepair, undoRepair } from "../src/core/vaultrepair.js";
 import { SyncSetup } from "../src/core/sync/setup.js";
+import { t } from "./texts.mjs";
 
 const isInside = (dir, folder) => `${path.resolve(folder)}${path.sep}`.startsWith(`${path.resolve(dir)}${path.sep}`);
 
 async function chooseFolder(window, title, buttonLabel) {
-  const { canceled, filePaths: [folder] } = await dialog.showOpenDialog(window(), { title, buttonLabel, defaultPath: app.getPath("documents"), properties: ["openDirectory", "createDirectory"] });
+  const { canceled, filePaths: [folder] } = await dialog.showOpenDialog(window(), { title: t(title), buttonLabel: t(buttonLabel), defaultPath: app.getPath("documents"), properties: ["openDirectory", "createDirectory"] });
   return canceled || !folder ? null : folder;
 }
 
@@ -97,7 +98,7 @@ export function recoveryCalls({ vault, window, version, syncDir }) {
       return archive;
     },
     restoreArchive: async () => {
-      const { canceled, filePaths: [zip] } = await dialog.showOpenDialog(window(), { title: "Choose a Draft backup archive", properties: ["openFile"], filters: [{ name: "Draft backup", extensions: ["zip"] }] });
+      const { canceled, filePaths: [zip] } = await dialog.showOpenDialog(window(), { title: t("Choose a Draft backup archive"), properties: ["openFile"], filters: [{ name: t("Draft backup"), extensions: ["zip"] }] });
       if (canceled || !zip || !existsSync(zip)) return null;
       const folder = await chooseFolder(window, "Restore a copy into", "Restore Here");
       if (!folder) return null;

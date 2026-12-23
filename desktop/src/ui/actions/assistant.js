@@ -10,13 +10,14 @@ import { attempt, confirm, toast } from "./feedback.js";
 import { activeEditor, ensureDoc, setSettings } from "./save.js";
 import { stopSpeaking } from "./speech.js";
 import { activeView, openDoc, openView } from "./tabs.js";
+import { reasonOf } from "../i18n.js";
 
 const ANSWER_TOKENS = 1536, NOTE_TOKENS = 640, NOTE_CHARS = 900, SOURCES = 10, SOURCE_CHARS = 900, PAINT_MS = 60, EDITOR_MS = 3_000;
 /** Blocks Markdown cannot carry: replacing them would lose them. */
 const KEPT_OUT = new Set(["image", "file", "pageCard", "linkPreview", "collection", "unknownBlock"]);
 const api = window.draft, now = () => getState().assistant, settings = () => getState().library.settings, spaceId = () => getState().library.space.id;
 const set = (patch) => setState((s) => ({ assistant: { ...s.assistant, ...patch } }));
-const problemText = (e) => e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
+const problemText = reasonOf;
 const openDocId = () => { const v = activeView(getState().library); return v.kind === "doc" ? v.docId : null; };
 export const isLocal = () => settings().assistantProvider !== "openai";
 export const chosenModel = () => modelById(settings().assistantModel);

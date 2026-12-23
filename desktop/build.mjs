@@ -1,5 +1,6 @@
 // Bundles the renderer into dist/. The main process runs from source.
 import { build, context } from "esbuild";
+import { translate } from "./scripts/i18n/plugin.mjs";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const watch = process.argv.includes("--watch");
@@ -10,7 +11,7 @@ const options = {
   entryPoints: { app: "src/ui/main.jsx", document: "src/ui/css/document.css" },
   bundle: true, format: "esm", target: "chrome140", outdir: "dist", assetNames: "fonts/[name]",
   jsx: "automatic", jsxImportSource: "preact", loader: { ".woff2": "file" },
-  minify: !watch, sourcemap: watch, logLevel: "warning",
+  plugins: [translate], minify: !watch, sourcemap: watch, logLevel: "warning",
 };
 
 /** Licence texts of everything the bundle contains, shipped as files of their own: Settings › About opens their folder. */

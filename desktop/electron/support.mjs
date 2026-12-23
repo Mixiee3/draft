@@ -8,6 +8,7 @@ import { DraftLog } from "../src/core/log.js";
 import { Session } from "../src/core/session.js";
 import { parseDraftURL } from "../src/core/vaultindex.js";
 import { stampOf } from "../src/core/vaultrepair.js";
+import { t } from "./texts.mjs";
 
 const SAFE_FLAG = "--safe-mode", LOG_LINES = 120, MAX_TEXT = 200_000;
 export const SAFE_REASON = "Safe Mode: Draft opened your notes read-only. Nothing is written until you quit and open Draft normally.";
@@ -44,7 +45,7 @@ export function createSupport({ window, version, safeMode }) {
       reportScreenshot: async () => { screenshot = (await window().webContents.capturePage()).toPNG(); },
       saveReport: async (text, withScreenshot) => {
         if (typeof text !== "string" || text.length > 2 * MAX_TEXT) throw new Error("Invalid argument");
-        const { canceled, filePaths: [parent] } = await dialog.showOpenDialog(window(), { title: "Save the report in", buttonLabel: "Save Here", defaultPath: app.getPath("desktop"), properties: ["openDirectory", "createDirectory"] });
+        const { canceled, filePaths: [parent] } = await dialog.showOpenDialog(window(), { title: t("Save the report in"), buttonLabel: t("Save Here"), defaultPath: app.getPath("desktop"), properties: ["openDirectory", "createDirectory"] });
         if (canceled || !parent) return null;
         const target = path.join(parent, `Draft Problem Report ${stampOf(Date.now())}`);
         await fs.mkdir(target);

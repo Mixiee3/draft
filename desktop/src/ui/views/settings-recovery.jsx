@@ -9,6 +9,7 @@ import { openDoc } from "../actions/tabs.js";
 import { Icon } from "../icons.jsx";
 import { cx, Segmented } from "../widgets.jsx";
 import { Attachments, Backups, Migration } from "./recovery-tabs.jsx";
+import { translated } from "../i18n.js";
 import { Fact, Group, Option, Small } from "./settings-parts.jsx";
 
 const api = window.draft, SEVERITY = { critical: "Critical", warning: "Warning", info: "Tidy-up" }, SHOWN = 200, FILES_SHOWN = 4;
@@ -17,7 +18,7 @@ export const Severity = ({ of }) => <small className={cx("severity", of)}>{SEVER
 
 function Issue({ issue, chosen, toggle }) {
   const known = useStore((s) => issue.docId && issue.kind !== "docMissing" && s.library?.docs[issue.docId]);
-  return <label className="option issue">{issue.repair ? <input type="checkbox" checked={chosen} aria-label={`Repair: ${issue.title}`} onChange={toggle} /> : <Icon name="info" size={14} />}<div><b>{issue.title}</b><p>{issue.detail}</p><p className="repair">{issue.repair ? `Repair: ${issue.repair}` : "No automatic repair. Draft leaves this as it is."}</p></div>{known && <Small onClick={() => openDoc(issue.docId)}>Open</Small>}<Severity of={issue.severity} /></label>;
+  return <label className="option issue">{issue.repair ? <input type="checkbox" checked={chosen} aria-label={`Repair: ${translated(issue.title)}`} onChange={toggle} /> : <Icon name="info" size={14} />}<div><b>{translated(issue.title)}</b><p>{translated(issue.detail)}</p><p className="repair">{issue.repair ? `Repair: ${translated(issue.repair)}` : "No automatic repair. Draft leaves this as it is."}</p></div>{known && <Small onClick={() => openDoc(issue.docId)}>Open</Small>}<Severity of={issue.severity} /></label>;
 }
 
 /** The exact list of changes, shown before anything is written. */
@@ -25,7 +26,7 @@ export function Plan({ plan, title = "Repair preview", action, busy, onRun, onCa
   const { files, steps, skipped = [] } = plan, more = files.length - FILES_SHOWN;
   return (
     <div className="plan"><h5>{title}</h5>
-      <div className="sheet issues">{steps.map((s) => <p key={s} className="fact"><Icon name="restore" size={14} /><span>{s}</span></p>)}{skipped.map((s) => <p key={s} className="fact dim"><Icon name="minusCircle" size={14} /><span>Left as it is: {s}</span></p>)}</div>
+      <div className="sheet issues">{steps.map((s) => <p key={s} className="fact"><Icon name="restore" size={14} /><span>{translated(s)}</span></p>)}{skipped.map((s) => <p key={s} className="fact dim"><Icon name="minusCircle" size={14} /><span>Left as it is: {translated(s)}</span></p>)}</div>
       <p className="panel-note">Before writing, Draft copies the files this touches to the backups folder. After writing it checks the vault again; if anything is wrong, every file is put back and nothing changes.{files.length > 0 && ` Files: ${files.slice(0, FILES_SHOWN).join(", ")}${more > 0 ? ` and ${more} more` : ""}`}</p>
       <div className="row-buttons"><button type="button" className="button" onClick={onCancel}>Cancel</button><button type="button" className="button primary" disabled={busy || !steps.length} onClick={onRun}>{action}</button></div>
     </div>

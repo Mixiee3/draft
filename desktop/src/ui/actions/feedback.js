@@ -1,5 +1,6 @@
 // Toasts, menus and dialogs, callable from anywhere.
 import { getState, setState } from "../store.js";
+import { reasonOf } from "../i18n.js";
 
 const TOAST_MS = 3200, TOAST_ACTION_MS = 6500;
 let timer = null;
@@ -29,7 +30,7 @@ export const prompt = (options) => ask({ kind: "prompt", ...options });
 export async function attempt(what, run) {
   try { return await run(); } catch (e) {
     console.error(what, e);
-    toast(`${what}: ${e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "")}`);
+    toast(`${what}: ${reasonOf(e)}`);
     return null;
   }
 }

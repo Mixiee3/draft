@@ -111,7 +111,7 @@ function Header({ data, view, cref, rows, update }) {
         <IconButton icon="plus" label="Add or delete views" onClick={(e) => openMenu(e.currentTarget, viewItems(data, view, cref))} /><span className="spacer" />
         <button type="button" title="Click a field for ascending, again for descending, a third time to remove it" onClick={(e) => openMenu(e.currentTarget, sortItems(data, view, update))}><Icon name="sort" size={14} /> Sort{sorts ? ` (${sorts})` : ""}</button>
         <button type="button" aria-expanded={pop?.kind === "filter"} onClick={open("filter")}><Icon name="filter" size={14} /> Filter{filters ? ` (${filters})` : ""}</button>
-        {view.type === "kanban" && <button type="button" onClick={(e) => openMenu(e.currentTarget, groups)}><Icon name="board" size={14} /> Group: {C.fieldOf(data, view.groupBy)?.name ?? "None"}</button>}
+        {view.type === "kanban" && <button type="button" onClick={(e) => openMenu(e.currentTarget, groups)}><Icon name="board" size={14} /> {`Group: ${C.fieldOf(data, view.groupBy)?.name ?? "None"}`}</button>}
         <button type="button" aria-expanded={pop?.kind === "fields"} onClick={open("fields")}><Icon name="sliders" size={14} /> Fields</button>
       </div>
       {pop && <Popover rect={pop.rect} close={() => setPop(null)} label={pop.kind === "filter" ? "Filter" : "Fields"}>{pop.kind === "filter" ? <FilterEditor data={data} view={view} update={update} /> : <FieldsEditor data={data} view={view} cref={cref} update={update} />}</Popover>}

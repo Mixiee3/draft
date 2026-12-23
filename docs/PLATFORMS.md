@@ -24,6 +24,8 @@ Versions are separate: `v0.11.8` is a Mac release, `linux-v0.1.0` and `windows-v
 | Backup archive | `BackupArchive.swift` | `archive.js`, `zip.js` |
 | Markdown, import, export | `Markdown.swift`, `Import.swift` | `markdown.js`, `mdparse.js`, `importing.js`, `desktop/src/ui/actions/import.js` |
 | Present mode | `Slides.swift` | `slides.js`, `desktop/src/ui/sheets.jsx` |
+| Texts in Czech and German | `Localization/Localizable.xcstrings` | the same file, plus `desktop/scripts/i18n/desktop.tsv` for texts only this app has |
+| Version comparison | `VersionDiff.swift` | `versiondiff.js`, `desktop/src/ui/versions.jsx` |
 | Editor commands and shortcuts | the app's menus | `desktop/src/editor/commands.js`, `desktop/src/ui/shortcuts.js`, `shortcutlist.js` |
 
 ## Not the same yet
@@ -34,18 +36,10 @@ IDs are those of FEATURE_PARITY.md. This list comes from comparing the Mac app's
 
 | ID | What | Next step |
 |---|---|---|
-| DS13 | Attachment browser and backup browser | Next round. Unused files can already be moved out through Vault Check |
-| DS14, H8 | Safe Mode, crash card, local log | Next round. A vault that cannot be opened already offers Vault Check |
-| Y3 | Choosing the vault's folder in the app | Next round; today only with `DRAFT_DATA_DIR` |
-| E24 | Opening `draft://` links from other programs | Next round; links inside Draft work |
-| W2, R5 | Tour and What's New | Later; the welcome screen exists |
-| R6, R7, R8 | Help center, Report a Problem, Privacy page | Later |
-| R3, R4 | Updates that install themselves, channels | Later; `desktop/` can only tell that a newer version exists |
-| A5 | Fetching link previews | Later; previews made on a Mac are kept |
-| J6 | Assistant in its own window, dictation, reading aloud | Later |
+| J6 | Dictation to the Assistant | The Mac uses Apple's speech recognition. Here it needs a speech model of its own (whisper.cpp), a separate download |
+| K4 | Events from the system's calendar; reminders while Draft is closed | There is no common calendar on Linux and Windows. What came due while Draft was closed is shown at the next start |
+| R4 | Signed updates | An update is compared with the checksum on GitHub. A signing key would also protect against a taken-over GitHub account |
 | E22 | Czech spelling on Windows: correct Czech words were marked as wrong on the test machine, where Windows had English only | Find out why the Czech dictionary that comes with Draft is not used there |
-| I1 | Czech and German texts | Later; only English today |
-| K4 | Calendar events and reminders while Draft is closed | Later; `desktop/` reminds only while it is open |
 
 ### In `desktop/`, missing in the Mac app
 
@@ -58,5 +52,7 @@ IDs are those of FEATURE_PARITY.md. This list comes from comparing the Mac app's
 | What | Why |
 |---|---|
 | Ctrl instead of ⌘, Alt instead of ⌥ | The habit on each system |
+| Present on a second display, only on Windows and X11 | Wayland does not let an app choose the display; there the slides open on the display of the window or where the system puts them |
+| Reading aloud | The system's own voices; many Linux systems have none until speech-dispatcher and a voice are installed |
 | Fonts | Apple's fonts may not be shipped; Inter, Source Serif, Nunito and JetBrains Mono stand in |
 | A repair reloads the window in `desktop/` | Its page holds the library in memory |

@@ -5,6 +5,7 @@ import path from "node:path";
 import { siteFiles } from "./site.mjs";
 import { safeFileName } from "../src/core/markdown.js";
 import { writeAtomic } from "../src/core/vault.js";
+import { t } from "./texts.mjs";
 
 const IMAGE_EXT = ["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "svg"];
 const MAX_ASSET = 200 * 1024 * 1024;
@@ -23,7 +24,7 @@ async function pick(win, options) {
 }
 
 export async function pickImage(win, vault) {
-  const [file] = await pick(win, { title: "Choose an image", properties: ["openFile"], filters: [{ name: "Images", extensions: IMAGE_EXT }] });
+  const [file] = await pick(win, { title: t("Choose an image"), properties: ["openFile"], filters: [{ name: t("Images"), extensions: IMAGE_EXT }] });
   if (!file) return null;
   const { data, name, size } = await readForVault(file);
   return { assetId: await vault.putAsset(data, path.extname(file)), name, size };
@@ -31,7 +32,7 @@ export async function pickImage(win, vault) {
 
 export async function pickFiles(win, vault) {
   const out = [];
-  for (const file of await pick(win, { title: "Attach files", properties: ["openFile", "multiSelections"] })) {
+  for (const file of await pick(win, { title: t("Attach files"), properties: ["openFile", "multiSelections"] })) {
     const { data, name, size } = await readForVault(file);
     const ext = path.extname(file).slice(1).toLowerCase();
     out.push({ assetId: await vault.putAsset(data, ext), name, size, isImage: IMAGE_EXT.includes(ext) });
@@ -52,7 +53,7 @@ export async function openAsset(vault, assetId, name) {
 }
 
 export async function exportFiles(win, vault, name, bundle) {
-  const [parent] = await pick(win, { title: "Export to folder", buttonLabel: "Export", properties: ["openDirectory", "createDirectory"] });
+  const [parent] = await pick(win, { title: t("Export to folder"), buttonLabel: t("Export"), properties: ["openDirectory", "createDirectory"] });
   return parent ? vault.writeExport(parent, safeFileName(name, "Draft export"), bundle) : null;
 }
 
@@ -61,14 +62,14 @@ const TEXT_KINDS = {
 };
 export async function pickText(win, kind) {
   if (!Object.hasOwn(TEXT_KINDS, kind)) throw new Error("Invalid argument");
-  const files = await pick(win, TEXT_KINDS[kind]);
+  const files = await pick(win, { ...TEXT_KINDS[kind], title: t(TEXT_KINDS[kind].title) });
   return Promise.all(files.map(async (f) => ({ name: path.basename(f, path.extname(f)), text: await fs.readFile(f, "utf8") })));
 }
 
 const NOTE_TYPES = ["md", "markdown", "txt", "html", "htm", "opml", "json"], NOTE_LIMIT = 100 * 1024 * 1024;
 let importedFrom = []; // folders of the files picked last: a Draft export has its attachments beside it
 export async function pickNotes(win) {
-  const picked = await pick(win, { title: "Import notes", properties: ["openFile", "multiSelections"], filters: [{ name: "Notes", extensions: NOTE_TYPES }] });
+  const picked = await pick(win, { title: t("Import notes"), properties: ["openFile", "multiSelections"], filters: [{ name: t("Notes"), extensions: NOTE_TYPES }] });
   importedFrom = [...new Set(picked.map((f) => path.dirname(f)))];
   return Promise.all(picked.map(async (f) => {
     if ((await fs.stat(f)).size > NOTE_LIMIT) throw new Error(`“${path.basename(f)}” is larger than 100 MB.`);
@@ -99,7 +100,7 @@ export async function saveText(win, name, ext, text) {
 
 /** The website: pages that share one stylesheet, its fonts, and the images they show. */
 export async function exportSite(win, { vault, dist }, name, pages) {
-  const [parent] = await pick(win, { title: "Export website to folder", buttonLabel: "Export", properties: ["openDirectory", "createDirectory"] });
+  const [parent] = await pick(win, { title: t("Export website to folder"), buttonLabel: t("Export"), properties: ["openDirectory", "createDirectory"] });
   if (!parent) return null;
   const { files, assets } = await siteFiles(pages, dist);
   return vault.writeExport(parent, safeFileName(`${name} site`, "Draft site"), { files, assets });

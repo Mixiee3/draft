@@ -38,7 +38,8 @@ test("a click ticks a task and the Tasks screen shows it done", async () => {
   await app.click(".d-check");
   await saved();
   assert.equal(docNamed("Plans").content.content[3].content[0].attrs.checked, true);
-  await app.click("button[title^='Show the library']");
+  await app.click("button[aria-label='Choose what the sidebar shows']");
+  await app.click(".menu button", "Folders");
   await app.click(".row", "Tasks");
   await app.click(".segmented button", "Completed");
   assert.ok((await visible(".lib-scroll")).includes("water plants"));

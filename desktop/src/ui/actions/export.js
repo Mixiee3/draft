@@ -82,7 +82,7 @@ async function pageHtml(id, { styled, paper, nav = "", link = null }) {
   const cover = await coverHtml(doc.appearance.cover);
   const vars = Object.entries(pageVars(look, false)).map(([k, v]) => `${k}:${v}`).join(";");
   const frame = paper ? "background:var(--page)" : styled ? backdropCss(look.backdrop) : "background:#fff";
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(doc.title || "Untitled")}</title><style>/*DOCUMENT_CSS*/</style></head>`
+  return `<!doctype html><html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(doc.title || "Untitled")}</title><style>/*DOCUMENT_CSS*/</style></head>`
     + `<body class="export${paper ? " paper" : ""}" style="${escape(`${vars};${frame}`)}">${nav}<article class="${pageClass(look, library.settings)}">${cover}<div class="page-body"><h1 class="doc-title">${escape(doc.title || "Untitled")}</h1><div class="title-rule"></div><div class="editor"><div class="ProseMirror">${body.innerHTML}</div></div></div></article></body></html>`;
 }
 
@@ -106,7 +106,7 @@ export const exportSite = (rootIds, title) => attempt("Could not export the webs
   for (const { id } of docs) pages.push({ path: paths.get(id), html: await pageHtml(id, { styled: true, paper: false, nav, link }) });
   const groups = Map.groupBy(rootIds.filter((id) => paths.has(id)).sort((a, b) => titleOf(a).localeCompare(titleOf(b))), (id) => library.folders.find((f) => f.id === library.docs[id]?.folderId)?.name ?? "Unsorted");
   const list = [...groups].map(([name, ids]) => `<h2>${escape(name)}</h2><ul>${ids.map((id) => `<li><a href="${link(id)}">${escape(titleOf(id))}</a></li>`).join("")}</ul>`).join("");
-  const index = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)}</title><style>/*DOCUMENT_CSS*/</style></head><body class="site-index"><main><h1>${escape(title)}</h1>${list}</main></body></html>`;
+  const index = `<!doctype html><html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)}</title><style>/*DOCUMENT_CSS*/</style></head><body class="site-index"><main><h1>${escape(title)}</h1>${list}</main></body></html>`;
   const result = await api.exportSite(title, [{ path: "index.html", html: index }, ...pages]);
   if (!result) return;
   const lost = rootIds.length - rootIds.filter((id) => paths.has(id)).length, notes = [lost && `${lost} document(s) could not be read`, result.missing.length && `${result.missing.length} attachment(s) were missing`].filter(Boolean);

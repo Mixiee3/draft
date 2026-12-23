@@ -22,6 +22,7 @@ import { updateCalls } from "./updates.mjs";
 import { standalone } from "./standalone.mjs";
 import { createSupport, linkIn, SAFE_REASON, safeModeAsked } from "./support.mjs";
 import { inMemoryLibrary, startupProblems } from "../src/core/startup.js";
+import { t } from "./texts.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
@@ -91,7 +92,7 @@ function createWindow() {
     win.webContents.send("draft:flush");
     setTimeout(async () => {
       if (flushed || !win) return;
-      const { response } = await dialog.showMessageBox(win, { type: "warning", message: "Draft is still saving.", detail: "Quit anyway? The last changes may be lost.", buttons: ["Keep Waiting", "Quit"], defaultId: 0, cancelId: 0 });
+      const { response } = await dialog.showMessageBox(win, { type: "warning", message: t("Draft is still saving."), detail: t("Quit anyway? The last changes may be lost."), buttons: [t("Keep Waiting"), t("Quit")], defaultId: 0, cancelId: 0 });
       if (response === 1) { flushed = true; win?.close(); }
     }, FLUSH_MS);
   });
@@ -251,5 +252,5 @@ else {
     nativeTheme.on("updated", () => win?.webContents.send("draft:system-dark", nativeTheme.shouldUseDarkColors));
     registerCalls();
     createWindow();
-  }).catch((e) => { dialog.showErrorBox("Draft could not start", e.message); app.exit(1); });
+  }).catch((e) => { dialog.showErrorBox(t("Draft could not start"), e.message); app.exit(1); });
 }

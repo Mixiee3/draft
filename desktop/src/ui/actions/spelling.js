@@ -1,10 +1,11 @@
 // Spell checking: the language, and the menu for a right-click in text.
+import { language } from "../i18n.js";
 import { getState, setState } from "../store.js";
 import { attempt, confirm, openMenu, toast } from "./feedback.js";
 import { setSettings } from "./save.js";
 
 const api = window.draft;
-export const languageName = (code) => { try { return new Intl.DisplayNames(["en"], { type: "language" }).of(code.replaceAll("_", "-")) ?? code; } catch { return code; } };
+export const languageName = (code) => { try { return new Intl.DisplayNames([language], { type: "language" }).of(code.replaceAll("_", "-")) ?? code; } catch { return code; } };
 
 export async function applySpelling() {
   const spelling = await attempt("Could not set up spell checking", () => api.spelling(getState().library.settings.spellingLanguage ?? null));

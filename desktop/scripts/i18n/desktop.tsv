@@ -1,0 +1,951 @@
+# English	Czech	German. %@ is a value; plural forms: one|few|other in Czech, one|other in German.
+# Recovery, backups and the vault
+%@ (restored)	%@ (obnoveno)	%@ (wiederhergestellt)
+Draft Backup %@	Záloha Draftu %@	Draft-Sicherung %@
+%@ belongs to an interrupted change. Roll it back first.	%@ patří k přerušené změně. Nejdřív ji vraťte zpět.	%@ gehört zu einer unterbrochenen Änderung. Setze sie zuerst zurück.
+%@ is not a backup.	%@ není záloha.	%@ ist keine Sicherung.
+Applied	Použito	Angewendet
+Interrupted	Přerušeno	Unterbrochen
+Rolled back (nothing changed)	Vráceno zpět (nic se nezměnilo)	Zurückgesetzt (nichts geändert)
+This backup can't be restored automatically. Open its folder instead.	Tuto zálohu nelze obnovit automaticky. Otevřete raději její složku.	Diese Sicherung lässt sich nicht automatisch wiederherstellen. Öffne stattdessen ihren Ordner.
+Undone	Vráceno	Widerrufen
+“%@” · %@ words · %@ blocks	„%@“ · slova: %@ · bloky: %@	„%@“ · Wörter: %@ · Blöcke: %@
+%@ (%@ notes)	%@ (poznámky: %@)	%@ (Notizen: %@)
+%@ is not a JSON object	%@ není objekt JSON	%@ ist kein JSON-Objekt
+%@ is schema %@; this Draft supports up to %@. Update Draft; nothing was changed.	%@ má schéma %@; tento Draft podporuje nejvýš %@. Aktualizujte Draft; nic se nezměnilo.	%@ hat Schema %@; dieses Draft unterstützt höchstens %@. Aktualisiere Draft; nichts wurde geändert.
+%@: put back the schema %@ copy from %@.	%@: vrátit kopii se schématem %@ z %@.	%@: Kopie mit Schema %@ aus %@ zurücklegen.
+%@: title changed after writing	%@: název se po zápisu změnil	%@: Titel hat sich nach dem Schreiben geändert
+%@ is not an object	%@ není objekt	%@ ist kein Objekt
+%@ was written by a newer Draft (schema %@; this app supports %@). Draft opened it read-only so nothing is lost. Please update Draft.	%@ zapsala novější verze Draftu (schéma %@; tato aplikace podporuje %@). Draft trezor otevřel jen pro čtení, aby se nic neztratilo. Aktualizujte prosím Draft.	%@ wurde von einem neueren Draft geschrieben (Schema %@; diese App unterstützt %@). Draft hat schreibgeschützt geöffnet, damit nichts verloren geht. Bitte aktualisiere Draft.
+%@: %@ changed	%@: změněno %@	%@: %@ geändert
+%@: block ids changed	%@: změnila se ID bloků	%@: Block-IDs geändert
+%@: no Space	%@: chybí prostor	%@: kein Bereich
+%@: text changed	%@: změnil se text	%@: Text geändert
+A document	Dokument	Ein Dokument
+Document list changed	Seznam dokumentů se změnil	Dokumentliste geändert
+Folders changed	Složky se změnily	Ordner geändert
+The document	Dokument	Das Dokument
+The document has no readable content	Dokument nemá čitelný obsah	Das Dokument hat keinen lesbaren Inhalt
+The library	Knihovna	Die Bibliothek
+My Space	Můj prostor	Mein Bereich
+The library has no Space	Knihovna nemá žádný prostor	Die Bibliothek hat keinen Bereich
+Draft did not update this vault because a check found a difference (%@). Nothing was changed.	Draft tento trezor neaktualizoval, protože kontrola našla rozdíl (%@). Nic se nezměnilo.	Draft hat diesen Tresor nicht aktualisiert, weil eine Prüfung einen Unterschied fand (%@). Nichts wurde geändert.
+Export path escapes the target folder	Cesta exportu vede mimo cílovou složku	Exportpfad führt aus dem Zielordner hinaus
+Invalid asset id	Neplatné ID přílohy	Ungültige Anhang-ID
+Invalid document id	Neplatné ID dokumentu	Ungültige Dokument-ID
+Invalid space id	Neplatné ID prostoru	Ungültige Bereichs-ID
+Invalid version name	Neplatný název verze	Ungültiger Versionsname
+The Assistant's history could not be read:	Historii asistenta nelze přečíst:	Der Verlauf des Assistenten konnte nicht gelesen werden:
+%@ block ids are used twice. Links to those blocks can land on the wrong one.	%@ ID bloku je použito dvakrát. Odkazy na tyto bloky mohou vést na špatný.|%@ ID bloků jsou použita dvakrát. Odkazy na tyto bloky mohou vést na špatný.|%@ ID bloků je použito dvakrát. Odkazy na tyto bloky mohou vést na špatný.	%@ Block-ID ist doppelt vergeben. Links zu diesen Blöcken können beim falschen landen.|%@ Block-IDs sind doppelt vergeben. Links zu diesen Blöcken können beim falschen landen.
+%@ has no note file	%@ nemá soubor s poznámkou	%@ hat keine Notizdatei
+%@ is a nested page whose parent is gone	%@ je vnořená stránka, jejíž nadřazená stránka chybí	%@ ist eine Unterseite, deren übergeordnete Seite fehlt
+%@ is in a folder that no longer exists	%@ je ve složce, která už neexistuje	%@ liegt in einem Ordner, den es nicht mehr gibt
+%@ is used by “%@” but isn't in assets/.	%@ používá „%@“, ale ve složce assets/ chybí.	%@ wird von „%@“ verwendet, fehlt aber in assets/.
+%@ nested pages can't be found. The card is kept so it works again if the page comes back.	%@ vnořenou stránku nelze najít. Karta zůstává, aby fungovala, až se stránka vrátí.|%@ vnořené stránky nelze najít. Karty zůstávají, aby fungovaly, až se stránky vrátí.|%@ vnořených stránek nelze najít. Karty zůstávají, aby fungovaly, až se stránky vrátí.	%@ Unterseite wurde nicht gefunden. Die Karte bleibt, damit sie wieder funktioniert, wenn die Seite zurückkommt.|%@ Unterseiten wurden nicht gefunden. Die Karten bleiben, damit sie wieder funktionieren, wenn die Seiten zurückkommen.
+%@ says its id is %@.	%@ uvádí jako své ID %@.	%@ gibt als ID %@ an.
+“%@” links to %@ things that can't be found	„%@“ odkazuje na věci, které nelze najít (%@)	„%@“ verlinkt Dinge, die nicht gefunden wurden (%@)
+Add an entry to library.json from the note file.	Přidat záznam do library.json ze souboru poznámky.	Eintrag in library.json aus der Notizdatei ergänzen.
+Give the later copies new ids in %@; the first copy keeps its id, so existing links still work.	Dát pozdějším kopiím v %@ nová ID; první kopie si své ID ponechá, takže stávající odkazy fungují dál.	Den späteren Kopien in %@ neue IDs geben; die erste behält ihre, sodass bestehende Links weiter funktionieren.
+It is rebuilt from your notes; nothing in them is lost.	Vytvoří se znovu z vašich poznámek; nic se z nich neztratí.	Sie wird aus deinen Notizen neu aufgebaut; darin geht nichts verloren.
+Its parent %@ is not in the library.	Její nadřazená stránka %@ není v knihovně.	Die übergeordnete Seite %@ ist nicht in der Bibliothek.
+Links are kept so they work again if the target returns.	Odkazy zůstávají, aby fungovaly, až se cíl vrátí.	Links bleiben erhalten, damit sie wieder funktionieren, wenn das Ziel zurückkommt.
+No earlier version exists; the file is left as it is.	Starší verze neexistuje; soubor zůstává, jak je.	Es gibt keine frühere Version; die Datei bleibt, wie sie ist.
+Put back the files from before it.	Vrátit soubory z doby před ní.	Die Dateien von davor zurücklegen.
+Set the id inside %@ to %@, matching its file name.	Nastavit ID uvnitř %@ na %@ podle názvu souboru.	Die ID in %@ auf %@ setzen, passend zum Dateinamen.
+The file is not valid JSON.	Soubor není platný JSON.	Die Datei ist kein gültiges JSON.
+%@ can't be read after the repair.	%@ nelze po opravě přečíst.	%@ ist nach der Reparatur nicht lesbar.
+%@ has no journal, so Draft can't tell what to put back.	%@ nemá žurnál, takže Draft neví, co vrátit.	%@ hat kein Journal, daher weiß Draft nicht, was zurückzulegen ist.
+%@: counts and preview refreshed	%@: počty a náhled obnoveny	%@: Zählungen und Vorschau aktualisiert
+A backup names a file outside the vault.	Záloha uvádí soubor mimo trezor.	Eine Sicherung nennt eine Datei außerhalb des Tresors.
+Invalid backup name	Neplatný název zálohy	Ungültiger Sicherungsname
+Nothing was changed: %@ Every file was put back.	Nic se nezměnilo: %@ Všechny soubory byly vráceny.	Nichts wurde geändert: %@ Alle Dateien wurden zurückgelegt.
+The check still finds %@ of the problems (%@).	Kontrola stále nachází %@ z problémů (%@).	Die Prüfung findet noch %@ der Probleme (%@).
+derived fields refreshed; no entries change	odvozená pole obnovena; žádné záznamy se nemění	abgeleitete Felder aktualisiert; keine Einträge ändern sich
+# Collections, dates and small words
+Doing	Probíhá	In Arbeit
+To do	Udělat	Zu tun
+Yes	Ano	Ja
+No	Ne	Nein
+Status	Stav	Status
+is checked	je zaškrtnuto	ist angehakt
+is unchecked	není zaškrtnuto	ist nicht angehakt
+is empty	je prázdné	ist leer
+is not empty	není prázdné	ist nicht leer
+is not	není	ist nicht
+Free	Volný	Frei
+Original	Původní	Original
+%@ %@s ago	před %@ %@	vor %@ %@
+Yesterday	Včera	Gestern
+Tomorrow	Zítra	Morgen
+next monday	příští pondělí	nächsten Montag
+next month	příští měsíc	nächsten Monat
+next week	příští týden	nächste Woche
+This Week	Tento týden	Diese Woche
+Next Week	Příští týden	Nächste Woche
+A frosted card for a short aside	Matná karta pro krátkou poznámku stranou	Eine matte Karte für eine kurze Randbemerkung
+A lit edge for a single warning or decision	Zářící okraj pro jedno varování nebo rozhodnutí	Ein leuchtender Rand für eine Warnung oder Entscheidung
+A quiet tinted box	Klidný tónovaný rámeček	Ein ruhiger, getönter Kasten
+An accent underline for section titles	Barevné podtržení pro názvy oddílů	Eine farbige Unterstreichung für Abschnittstitel
+A soft accent wash for a summary or key definition	Jemný barevný podklad pro shrnutí nebo klíčovou definici	Ein sanfter Farbton für eine Zusammenfassung oder wichtige Definition
+An accent bar for the one paragraph to remember	Barevný pruh pro odstavec, který si zapamatovat	Ein farbiger Balken für den einen Absatz, der zählt
+Openverse gave an answer Draft could not read.	Openverse poslal odpověď, kterou Draft neumí přečíst.	Openverse hat eine Antwort geschickt, die Draft nicht lesen konnte.
+Invalid regular expression	Neplatný regulární výraz	Ungültiger regulärer Ausdruck
+Untitled page	Stránka bez názvu	Seite ohne Titel
+# Editor
+Link to Document	Odkaz na dokument	Link zu Dokument
+Lists	Seznamy	Listen
+Sketch	Náčrt	Skizze
+Document text	Text dokumentu	Dokumenttext
+Grouped into a page	Seskupeno do stránky	In einer Seite gruppiert
+Pasting as plain content:	Vkládá se jako prostý obsah:	Wird als einfacher Inhalt eingefügt:
+Select a nested page first (click beside it, or press Esc).	Nejdřív vyberte vnořenou stránku (klikněte vedle ní nebo stiskněte Esc).	Wähle zuerst eine Unterseite (daneben klicken oder Esc drücken).
+Select whole blocks to group them.	Pro seskupení vyberte celé bloky.	Wähle ganze Blöcke, um sie zu gruppieren.
+That sketch is no longer in the document.	Ten náčrt už v dokumentu není.	Diese Skizze ist nicht mehr im Dokument.
+The page changed meanwhile. Nothing was grouped.	Stránka se mezitím změnila. Nic se neseskupilo.	Die Seite hat sich inzwischen geändert. Nichts wurde gruppiert.
+Start writing, or type / for blocks	Začněte psát, nebo napište / pro bloky	Schreib los oder tippe / für Blöcke
+Type / for blocks	Napište / pro bloky	Tippe / für Blöcke
+%@ items · %@	%@ položka · %@|%@ položky · %@|%@ položek · %@	%@ Eintrag · %@|%@ Einträge · %@
+%@ more	dalších %@	%@ weitere
+Empty page	Prázdná stránka	Leere Seite
+Image not found in vault	Obrázek v trezoru chybí	Bild nicht im Tresor gefunden
+No items yet	Zatím žádné položky	Noch keine Einträge
+This page is missing	Tato stránka chybí	Diese Seite fehlt
+Expand	Rozbalit	Ausklappen
+# Agents
+%@ isn't allowed to make this change. See Settings › Agents.	%@ nesmí tuto změnu provést. Viz Nastavení › Agenti.	%@ darf diese Änderung nicht machen. Siehe Einstellungen › Agenten.
+Agent proposal:	Návrh agenta:	Agentenvorschlag:
+Agent proposals:	Návrhy agentů:	Agentenvorschläge:
+All notes in one proposal must be in one Space.	Všechny poznámky v jednom návrhu musí být v jednom prostoru.	Alle Notizen eines Vorschlags müssen im selben Bereich liegen.
+Applied in Draft.	Použito v Draftu.	In Draft angewendet.
+Could not record the outcome	Výsledek se nepodařilo zaznamenat	Das Ergebnis konnte nicht festgehalten werden
+Could not record your answer	Vaši odpověď se nepodařilo zaznamenat	Deine Antwort konnte nicht festgehalten werden
+Created folder %@.	Vytvořena složka %@.	Ordner %@ erstellt.
+Created note %@.	Vytvořena poznámka %@.	Notiz %@ erstellt.
+Created the style “%@”.	Vytvořen styl „%@“.	Stil „%@“ erstellt.
+Draft could not save your own changes. Nothing was applied.	Draft nemohl uložit vaše vlastní změny. Nic se nepoužilo.	Draft konnte deine eigenen Änderungen nicht sichern. Nichts wurde angewendet.
+Draft is read-only right now.	Draft je teď jen pro čtení.	Draft ist gerade schreibgeschützt.
+Moved to Recently Deleted, where it stays for 30 days.	Přesunuto do Nedávno smazaných, kde zůstane 30 dní.	Nach „Zuletzt gelöscht“ bewegt, dort bleibt es 30 Tage.
+Not undone	Nevráceno	Nicht widerrufen
+Renamed the folder to “%@”.	Složka přejmenována na „%@“.	Ordner in „%@“ umbenannt.
+Renamed to “%@”.	Přejmenováno na „%@“.	In „%@“ umbenannt.
+Spaces or folders changed after the proposal was made.	Prostory nebo složky se po vytvoření návrhu změnily.	Bereiche oder Ordner haben sich nach dem Vorschlag geändert.
+That Space no longer exists.	Ten prostor už neexistuje.	Diesen Bereich gibt es nicht mehr.
+The agent's change was undone	Změna agenta byla vrácena	Die Änderung des Agenten wurde widerrufen
+The change is in the window but could not be saved yet. Draft keeps trying.	Změna je v okně, ale zatím se ji nepodařilo uložit. Draft to zkouší dál.	Die Änderung ist im Fenster, konnte aber noch nicht gesichert werden. Draft versucht es weiter.
+The folder no longer exists in that Space.	Složka už v tom prostoru neexistuje.	Den Ordner gibt es in diesem Bereich nicht mehr.
+The folder no longer exists	Složka už neexistuje	Den Ordner gibt es nicht mehr
+The folder no longer exists.	Složka už neexistuje.	Den Ordner gibt es nicht mehr.
+The note is not available any more	Poznámka už není dostupná	Die Notiz ist nicht mehr verfügbar
+The note is not available any more.	Poznámka už není dostupná.	Die Notiz ist nicht mehr verfügbar.
+The note to link to no longer exists.	Poznámka, na kterou se má odkazovat, už neexistuje.	Die zu verlinkende Notiz gibt es nicht mehr.
+The user declined this change in Draft.	Uživatel tuto změnu v Draftu odmítl.	Die Änderung wurde in Draft abgelehnt.
+This agent	Tento agent	Dieser Agent
+An agent	Agent	Ein Agent
+You changed the note while the proposal was being applied. Nothing was applied.	Poznámku jste změnili, zatímco se návrh používal. Nic se nepoužilo.	Du hast die Notiz geändert, während der Vorschlag angewendet wurde. Nichts wurde angewendet.
+“%@” changed after the agent read it, so nothing was applied. The agent can read it again and propose afresh.	„%@“ se změnilo poté, co to agent přečetl, takže se nic nepoužilo. Agent to může přečíst znovu a navrhnout změnu nově.	„%@“ hat sich geändert, nachdem der Agent es gelesen hat, daher wurde nichts angewendet. Der Agent kann es neu lesen und erneut vorschlagen.
+“%@” is missing.	„%@“ chybí.	„%@“ fehlt.
+“%@” is not available any more.	„%@“ už není dostupné.	„%@“ ist nicht mehr verfügbar.
+“%@” was changed since. The version before the agent's change is in its history.	„%@“ se od té doby změnilo. Verze před změnou agenta je v historii.	„%@“ wurde seitdem geändert. Die Version vor der Änderung des Agenten steht im Verlauf.
+%@ nested pages move with it	Přesune se s ní %@ vnořená stránka|Přesunou se s ní %@ vnořené stránky|Přesune se s ní %@ vnořených stránek	%@ Unterseite zieht mit um|%@ Unterseiten ziehen mit um
+%@ proposes a change	%@ navrhuje změnu	%@ schlägt eine Änderung vor
+%@Undo takes it back in one step.	%@Zpět to vrátí v jednom kroku.	%@„Widerrufen“ nimmt es in einem Schritt zurück.
+All of it is applied, or nothing.	Použije se buď všechno, nebo nic.	Es wird alles angewendet oder nichts.
+Before	Před	Vorher
+After	Po	Nachher
+Now	Teď	Jetzt
+Move “%@” to %@	Přesunout „%@“ do %@	„%@“ nach %@ bewegen
+Move “%@” to Recently Deleted	Přesunout „%@“ do Nedávno smazaných	„%@“ nach „Zuletzt gelöscht“ bewegen
+Proposed change	Navržená změna	Vorgeschlagene Änderung
+Rename the folder %@ to “%@”	Přejmenovat složku %@ na „%@“	Ordner %@ in „%@“ umbenennen
+This cannot be applied: %@	Toto nelze použít: %@	Das kann nicht angewendet werden: %@
+This removes or moves something you have.	Tím se odstraní nebo přesune něco, co máte.	Das entfernt oder bewegt etwas von dir.
+· %@ notes	· %@ poznámka|· %@ poznámky|· %@ poznámek	· %@ Notiz|· %@ Notizen
+%@ changes to review	%@ změna ke kontrole|%@ změny ke kontrole|%@ změn ke kontrole	%@ Änderung zu prüfen|%@ Änderungen zu prüfen
+%@ for %@	%@ pro %@	%@ für %@
+Agents such as Claude Code can read your notes on this computer and propose changes. What an agent reads is sent to the service it uses.	Agenti jako Claude Code mohou číst poznámky v tomto počítači a navrhovat změny. Co agent přečte, se posílá službě, kterou používá.	Agenten wie Claude Code können deine Notizen auf diesem Computer lesen und Änderungen vorschlagen. Was ein Agent liest, geht an den Dienst, den er nutzt.
+Clear the agent activity?	Vymazat aktivitu agentů?	Agentenaktivität löschen?
+Connect an agent	Připojit agenta	Agenten verbinden
+Copied	Zkopírováno	Kopiert
+Could not clear it	Nepodařilo se ji vymazat	Konnte nicht gelöscht werden
+Could not copy	Nepodařilo se zkopírovat	Kopieren fehlgeschlagen
+Could not prepare the server	Server se nepodařilo připravit	Der Server konnte nicht vorbereitet werden
+Could not read the activity	Aktivitu nelze přečíst	Die Aktivität konnte nicht gelesen werden
+Last applied change	Poslední použitá změna	Zuletzt angewendete Änderung
+Nothing changes until you press Apply in a review. Destructive also lets an agent propose deleting, replacing or moving notes. The name is what the agent calls itself.	Nic se nezmění, dokud v kontrole nestisknete Použít. Destruktivní změny agentovi dovolí navrhovat i mazání, nahrazení nebo přesun poznámek. Jméno je to, jak se agent sám nazývá.	Nichts ändert sich, bis du in der Prüfung „Anwenden“ drückst. „Destruktiv“ lässt einen Agenten auch Löschen, Ersetzen oder Bewegen von Notizen vorschlagen. Der Name ist der, den der Agent selbst angibt.
+Only this list is removed.	Odstraní se jen tento seznam.	Nur diese Liste wird entfernt.
+Other apps (JSON)	Jiné aplikace (JSON)	Andere Apps (JSON)
+Review	Zkontrolovat	Prüfen
+# Menu and shortcuts
+Add Column After	Přidat sloupec za	Spalte danach einfügen
+Add Column Before	Přidat sloupec před	Spalte davor einfügen
+Add Row Below	Přidat řádek pod	Zeile darunter einfügen
+Add Row Above	Přidat řádek nad	Zeile darüber einfügen
+Add column after	Přidat sloupec za	Spalte danach einfügen
+Add row below	Přidat řádek pod	Zeile darunter einfügen
+Add column	Přidat sloupec	Spalte hinzufügen
+Add row	Přidat řádek	Zeile hinzufügen
+Full Screen	Celá obrazovka	Vollbild
+Full screen	Celá obrazovka	Vollbild
+Quit Draft	Ukončit Draft	Draft beenden
+Quit	Ukončit	Beenden
+Window	Okno	Fenster
+Menu	Nabídka	Menü
+View	Zobrazení	Ansicht
+Files	Soubory	Dateien
+Back / Forward	Zpět / Vpřed	Zurück / Vor
+Calendar / Tasks	Kalendář / Úkoly	Kalender / Aufgaben
+Check task, open toggle	Odškrtnout úkol, rozbalit blok	Aufgabe abhaken, Block aufklappen
+Find and replace	Najít a nahradit	Suchen und ersetzen
+Find and Replace	Najít a nahradit	Suchen und ersetzen
+Gallery / Grid / List	Galerie / Mřížka / Seznam	Galerie / Raster / Liste
+Link to a document	Odkaz na dokument	Link zu einem Dokument
+Move column left / right	Přesunout sloupec doleva / doprava	Spalte nach links / rechts
+Move row up / down	Přesunout řádek nahoru / dolů	Zeile nach oben / unten
+Next / previous match	Další / předchozí výskyt	Nächster / vorheriger Treffer
+Next / previous tab	Další / předchozí panel	Nächster / vorheriger Tab
+Next cell	Další buňka	Nächste Zelle
+Previous / next daily note	Předchozí / další denní poznámka	Vorige / nächste Tagesnotiz
+Quote / toggle	Citace / rozbalovací blok	Zitat / Aufklappbereich
+Save a version	Uložit verzi	Version sichern
+Select block, then more with Shift+↑ ↓	Vybrat blok, další pomocí Shift+↑ ↓	Block auswählen, mehr mit Umschalt+↑ ↓
+Tab	Tab	Tab
+Tag	Štítek	Tag
+Title … Strong	Titulek … Výrazný	Titel … Stark
+Typing	Psaní	Tippen
+Undo / Redo	Zpět / Znovu	Widerrufen / Wiederholen
+Focus mode	Režim soustředění	Fokusmodus
+Print	Vytisknout	Drucken
+No shortcut matches “%@”.	Žádná zkratka neodpovídá „%@“.	Kein Kurzbefehl passt zu „%@“.
+# Assistant
+%@, notes from all %@ parts	%@, výpisky ze všech částí (%@)	%@, Notizen aus allen %@ Teilen
+%@ by Liquid AI (%@)	%@ od Liquid AI (%@)	%@ von Liquid AI (%@)
+Add an OpenAI API key in Settings › Assistant first.	Nejdřív přidejte klíč OpenAI API v Nastavení › Asistent.	Füge zuerst in Einstellungen › Assistent einen OpenAI-API-Schlüssel hinzu.
+Clear this conversation?	Vymazat tuto konverzaci?	Dieses Gespräch löschen?
+Could not change the document	Dokument se nepodařilo změnit	Das Dokument konnte nicht geändert werden
+Could not prepare the change	Změnu se nepodařilo připravit	Die Änderung konnte nicht vorbereitet werden
+Could not read the Assistant's history	Historii asistenta nelze přečíst	Der Verlauf des Assistenten konnte nicht gelesen werden
+Could not remove the key	Klíč se nepodařilo odebrat	Der Schlüssel konnte nicht entfernt werden
+Could not remove the model	Model se nepodařilo odebrat	Das Modell konnte nicht entfernt werden
+Could not save the conversation	Konverzaci se nepodařilo uložit	Das Gespräch konnte nicht gesichert werden
+Could not save the key	Klíč se nepodařilo uložit	Der Schlüssel konnte nicht gesichert werden
+Download the model first.	Nejdřív stáhněte model.	Lade zuerst das Modell.
+Key kept until you quit Draft	Klíč zůstane do ukončení Draftu	Schlüssel bleibt, bis du Draft beendest
+Key saved	Klíč uložen	Schlüssel gesichert
+Only the Assistant's history for this Space is removed.	Odstraní se jen historie asistenta pro tento prostor.	Nur der Verlauf des Assistenten für diesen Bereich wird entfernt.
+Open a document first, or ask about this Space.	Nejdřív otevřete dokument, nebo se ptejte na tento prostor.	Öffne zuerst ein Dokument oder frage zu diesem Bereich.
+Open a document first.	Nejdřív otevřete dokument.	Öffne zuerst ein Dokument.
+Part %@: %@	Část %@: %@	Teil %@: %@
+Reading part %@ of %@…	Čtu část %@ z %@…	Teil %@ von %@ wird gelesen…
+Reads all of this document in %@ parts and combines the notes from each.	Přečte celý dokument po částech (%@) a spojí výpisky z každé.	Liest das ganze Dokument in %@ Teilen und fasst die Notizen zusammen.
+Remove %@?	Odebrat %@?	%@ entfernen?
+Select some text in the document first.	Nejdřív v dokumentu vyberte text.	Wähle zuerst Text im Dokument aus.
+Stopped.	Zastaveno.	Gestoppt.
+Text inserted	Text vložen	Text eingefügt
+Text replaced	Text nahrazen	Text ersetzt
+The document changed meanwhile. Open the preview again.	Dokument se mezitím změnil. Otevřete náhled znovu.	Das Dokument hat sich inzwischen geändert. Öffne die Vorschau erneut.
+The document changed since. Use Ctrl+Z in it.	Dokument se od té doby změnil. Použijte v něm Ctrl+Z.	Das Dokument wurde seitdem geändert. Nutze darin Strg+Z.
+The document could not be opened.	Dokument nelze otevřít.	Das Dokument konnte nicht geöffnet werden.
+The model gave no answer.	Model neodpověděl.	Das Modell hat nicht geantwortet.
+The model ran out of room before answering. Try a shorter request.	Modelu došlo místo dřív, než odpověděl. Zkuste kratší požadavek.	Dem Modell ging vor der Antwort der Platz aus. Versuche eine kürzere Anfrage.
+The original holds pictures, files or pages that a rewrite would lose, so the result can only be inserted below it.	Originál obsahuje obrázky, soubory nebo stránky, o které by přepis přišel, takže výsledek lze jen vložit pod něj.	Das Original enthält Bilder, Dateien oder Seiten, die beim Umschreiben verloren gingen. Das Ergebnis kann daher nur darunter eingefügt werden.
+There is no text to work with yet.	Zatím tu není žádný text.	Es gibt noch keinen Text zum Bearbeiten.
+This is longer than the model can read at once; it used the first %@%%.	Je to delší, než model přečte najednou; použil prvních %@ %%.	Das ist länger, als das Modell auf einmal lesen kann; es nutzte die ersten %@ %%.
+You can download it again later. Your conversations stay.	Později ho můžete stáhnout znovu. Konverzace zůstanou.	Du kannst es später erneut laden. Deine Gespräche bleiben.
+Add your own OpenAI API key in Settings › Assistant. Draft shows you the exact text before each request.	Přidejte vlastní klíč OpenAI API v Nastavení › Asistent. Draft vám před každým požadavkem ukáže přesný text.	Füge in Einstellungen › Assistent deinen eigenen OpenAI-API-Schlüssel hinzu. Draft zeigt dir vor jeder Anfrage den genauen Text.
+Close (Ctrl+J)	Zavřít (Ctrl+J)	Schließen (Strg+J)
+Contacting OpenAI…	Spojuji se s OpenAI…	Verbindung zu OpenAI…
+Draft can summarize, explain and rewrite your notes, and answer questions about them, with a language model that runs entirely on this computer. No account, no subscription, and your notes are not sent anywhere.	Draft umí shrnout, vysvětlit a přepsat vaše poznámky a odpovídat na otázky o nich pomocí jazykového modelu, který běží celý v tomto počítači. Žádný účet, žádné předplatné a poznámky se nikam neodesílají.	Draft kann deine Notizen zusammenfassen, erklären und umschreiben und Fragen dazu beantworten – mit einem Sprachmodell, das komplett auf diesem Computer läuft. Kein Konto, kein Abo, und deine Notizen werden nirgendwohin gesendet.
+Float in Its Own Window	Přesunout do vlastního okna	In eigenem Fenster zeigen
+Pin to the Window	Připnout k oknu	Am Fenster anheften
+Insert or Replace…	Vložit nebo nahradit…	Einfügen oder ersetzen…
+LFM Open License v1.0 (open weights)	LFM Open License v1.0 (otevřené váhy)	LFM Open License v1.0 (offene Gewichte)
+Loading the model…	Načítám model…	Modell wird geladen…
+OpenAI receives only the text you review before sending. Answers may be wrong; API usage may be billed.	OpenAI dostane jen text, který před odesláním zkontrolujete. Odpovědi mohou být chybné; používání API může být zpoplatněno.	OpenAI erhält nur den Text, den du vor dem Senden prüfst. Antworten können falsch sein; die API-Nutzung kann kosten.
+Read Aloud	Přečíst nahlas	Vorlesen
+Reading…	Čtu…	Liest…
+Searching this Space…	Prohledávám tento prostor…	Bereich wird durchsucht…
+Send (Enter)	Odeslat (Enter)	Senden (Enter)
+Stop	Zastavit	Stopp
+Thinking…	Přemýšlím…	Denkt nach…
+Writing…	Píšu…	Schreibt…
+Try Again	Zkusit znovu	Erneut versuchen
+What the Assistant reads	Co asistent čte	Was der Assistent liest
+The download comes from Liquid AI’s page on Hugging Face and is checked against its published checksum. After that the Assistant works without a network. You can remove the model in Settings.	Stahuje se ze stránky Liquid AI na Hugging Face a ověří se podle zveřejněného kontrolního součtu. Pak asistent funguje bez sítě. Model můžete odebrat v Nastavení.	Der Download kommt von Liquid AIs Seite auf Hugging Face und wird mit der veröffentlichten Prüfsumme verglichen. Danach funktioniert der Assistent ohne Netzwerk. Du kannst das Modell in den Einstellungen entfernen.
+The engine is missing from this copy of Draft. Install llama.cpp (llama-server), then start Draft again.	V této kopii Draftu chybí výpočetní jádro. Nainstalujte llama.cpp (llama-server) a spusťte Draft znovu.	Dieser Kopie von Draft fehlt die Engine. Installiere llama.cpp (llama-server) und starte Draft neu.
+The engine is missing. Install llama.cpp (llama-server), then start Draft again.	Výpočetní jádro chybí. Nainstalujte llama.cpp (llama-server) a spusťte Draft znovu.	Die Engine fehlt. Installiere llama.cpp (llama-server) und starte Draft neu.
+New text	Nový text	Neuer Text
+Added	Přidáno	Hinzugefügt
+Removed	Odebráno	Entfernt
+Only the text shown here is sent, with your API key for authentication. Draft does not send your other notes.	Odešle se jen zde zobrazený text a váš klíč API pro ověření. Jiné poznámky Draft neposílá.	Nur der hier gezeigte Text wird gesendet, mit deinem API-Schlüssel zur Anmeldung. Deine anderen Notizen sendet Draft nicht.
+Text: %@ · Model: %@	Text: %@ · Model: %@	Text: %@ · Modell: %@
+The Assistant's window could not be opened, so it stays beside the page.	Okno asistenta nelze otevřít, takže zůstává vedle stránky.	Das Fenster des Assistenten ließ sich nicht öffnen, daher bleibt er neben der Seite.
+No voice is installed on this computer.	V tomto počítači není nainstalován žádný hlas.	Auf diesem Computer ist keine Stimme installiert.
+No voice is installed. Install speech-dispatcher and a voice such as espeak-ng, then start Draft again.	Není nainstalován žádný hlas. Nainstalujte speech-dispatcher a hlas, například espeak-ng, a spusťte Draft znovu.	Keine Stimme installiert. Installiere speech-dispatcher und eine Stimme wie espeak-ng und starte Draft neu.
+API key saved	Klíč API uložen	API-Schlüssel gesichert
+Answers come from	Odpovědi poskytuje	Antworten kommen von
+Downloaded and checked	Staženo a ověřeno	Geladen und geprüft
+Encrypted with your system’s keyring.	Zašifrováno klíčenkou vašeho systému.	Verschlüsselt mit dem Schlüsselbund deines Systems.
+Loaded and ready	Načteno a připraveno	Geladen und bereit
+No API key	Žádný klíč API	Kein API-Schlüssel
+On This Computer	V tomto počítači	Auf diesem Computer
+On This Computer needs no account and no network.	V tomto počítači nepotřebuje účet ani síť.	„Auf diesem Computer“ braucht kein Konto und kein Netzwerk.
+OpenAI model ID	ID modelu OpenAI	OpenAI-Modell-ID
+Optional, with your own key; OpenAI may bill you. Draft shows the exact text before every request and never puts the key in your vault.	Volitelné, s vlastním klíčem; OpenAI vám může účtovat poplatky. Draft před každým požadavkem ukáže přesný text a klíč nikdy neukládá do trezoru.	Optional, mit eigenem Schlüssel; OpenAI kann dir etwas berechnen. Draft zeigt vor jeder Anfrage den genauen Text und legt den Schlüssel nie in deinen Tresor.
+Paste an OpenAI API key	Vložte klíč OpenAI API	OpenAI-API-Schlüssel einsetzen
+This system has no keyring, so Draft remembers the key only until you quit.	Tento systém nemá klíčenku, takže si Draft klíč pamatuje jen do ukončení.	Dieses System hat keinen Schlüsselbund, daher merkt sich Draft den Schlüssel nur bis zum Beenden.
+Models are kept in %@, outside your vault.	Modely jsou uloženy v %@, mimo váš trezor.	Modelle liegen in %@, außerhalb deines Tresors.
+Model	Model	Modell
+# Import, export, library
+%@ items imported	%@ položka importována|%@ položky importovány|%@ položek importováno	%@ Eintrag importiert|%@ Einträge importiert
+Item moved to Recently Deleted	Položka přesunuta do Nedávno smazaných	Eintrag nach „Zuletzt gelöscht“ bewegt
+%@ attachment(s) were missing	chybějící přílohy: %@	fehlende Anhänge: %@
+%@ document(s) could not be read	nečitelné dokumenty: %@	nicht lesbare Dokumente: %@
+Copied as Markdown	Zkopírováno jako Markdown	Als Markdown kopiert
+Could not export	Export se nezdařil	Export fehlgeschlagen
+Could not export the website	Web se nepodařilo exportovat	Die Website konnte nicht exportiert werden
+Could not import	Import se nezdařil	Import fehlgeschlagen
+Could not print	Tisk se nezdařil	Drucken fehlgeschlagen
+Could not read %@:	Nelze přečíst %@:	%@ konnte nicht gelesen werden:
+Exported	Exportováno	Exportiert
+Exported, but %@.	Exportováno, ale %@.	Exportiert, aber %@.
+Saved %@	Uloženo: %@	%@ gesichert
+Website exported, but %@.	Web exportován, ale %@.	Website exportiert, aber %@.
+Website with %@ pages exported	Web s %@ stránkou exportován|Web se %@ stránkami exportován|Web s %@ stránkami exportován	Website mit %@ Seite exportiert|Website mit %@ Seiten exportiert
+%@ notes imported%@	%@ poznámka importována%@|%@ poznámky importovány%@|%@ poznámek importováno%@	%@ Notiz importiert%@|%@ Notizen importiert%@
+There are no notes in these files.	V těchto souborech nejsou žádné poznámky.	In diesen Dateien sind keine Notizen.
+“%@” is not a readable OPML file.	„%@“ není čitelný soubor OPML.	„%@“ ist keine lesbare OPML-Datei.
+Import notes	Importovat poznámky	Notizen importieren
+Notes: %@ · Folders: %@. Nothing is added until you click Import.	Poznámky: %@ · Složky: %@. Nic se nepřidá, dokud nekliknete na Importovat.	Notizen: %@ · Ordner: %@. Nichts wird hinzugefügt, bis du auf „Importieren“ klickst.
+Skip %@ notes whose title already exists in this Space	Přeskočit %@ poznámku, jejíž název už v tomto prostoru existuje|Přeskočit %@ poznámky, jejichž název už v tomto prostoru existuje|Přeskočit %@ poznámek, jejichž název už v tomto prostoru existuje	%@ Notiz überspringen, deren Titel es in diesem Bereich schon gibt|%@ Notizen überspringen, deren Titel es in diesem Bereich schon gibt
+%@ notes could not be read and will be left out.	%@ poznámku nelze přečíst a vynechá se.|%@ poznámky nelze přečíst a vynechají se.|%@ poznámek nelze přečíst a vynechají se.	%@ Notiz konnte nicht gelesen werden und wird ausgelassen.|%@ Notizen konnten nicht gelesen werden und werden ausgelassen.
+Import %@ Notes	Importovat %@ poznámku|Importovat %@ poznámky|Importovat %@ poznámek	%@ Notiz importieren|%@ Notizen importieren
+Markdown exports include a lossless draft-export.json next to the text.	Export do Markdownu obsahuje vedle textu i bezeztrátový draft-export.json.	Markdown-Exporte enthalten neben dem Text eine verlustfreie draft-export.json.
+Picture (PNG)…	Obrázek (PNG)…	Bild (PNG)…
+Website folder…	Složka s webem…	Website-Ordner…
+Draft export	Export Draftu	Draft-Export
+Export everything as Markdown	Exportovat vše jako Markdown	Alles als Markdown exportieren
+Export These as Markdown…	Exportovat tyto jako Markdown…	Diese als Markdown exportieren…
+Export These as a Website…	Exportovat tyto jako web…	Diese als Website exportieren…
+%@ copy	%@ – kopie	%@ Kopie
+A separate set of documents, folders, tags and settings.	Samostatná sada dokumentů, složek, štítků a nastavení.	Ein eigener Satz von Dokumenten, Ordnern, Tags und Einstellungen.
+Choose a category for it.	Vyberte pro ni kategorii.	Wähle eine Kategorie dafür.
+Could not delete a file	Soubor se nepodařilo smazat	Eine Datei konnte nicht gelöscht werden
+Could not duplicate	Duplikování se nezdařilo	Duplizieren fehlgeschlagen
+Could not open the document	Dokument nelze otevřít	Das Dokument konnte nicht geöffnet werden
+Could not open the template	Šablonu nelze otevřít	Die Vorlage konnte nicht geöffnet werden
+Could not rename	Přejmenování se nezdařilo	Umbenennen fehlgeschlagen
+Could not restore the version	Verzi se nepodařilo obnovit	Die Version konnte nicht wiederhergestellt werden
+Could not save a version	Verzi se nepodařilo uložit	Eine Version konnte nicht gesichert werden
+Could not save the template	Šablonu se nepodařilo uložit	Die Vorlage konnte nicht gesichert werden
+Delete All	Smazat vše	Alle löschen
+Delete All Permanently…	Vše trvale smazat…	Alle endgültig löschen…
+Delete Folder	Smazat složku	Ordner löschen
+Delete Folder…	Smazat složku…	Ordner löschen…
+Delete the folder “%@”?	Smazat složku „%@“?	Ordner „%@“ löschen?
+Delete %@ documents permanently?	Trvale smazat %@ dokument?|Trvale smazat %@ dokumenty?|Trvale smazat %@ dokumentů?	%@ Dokument endgültig löschen?|%@ Dokumente endgültig löschen?
+Delete “%@” permanently?	Trvale smazat „%@“?	„%@“ endgültig löschen?
+Document duplicated	Dokument duplikován	Dokument dupliziert
+Document restored	Dokument obnoven	Dokument wiederhergestellt
+General	Obecné	Allgemein
+Its documents move to Unsorted. Nothing is deleted.	Její dokumenty se přesunou do Nezařazených. Nic se nesmaže.	Seine Dokumente kommen nach „Nicht einsortiert“. Nichts wird gelöscht.
+Only an empty Space can be deleted.	Smazat lze jen prázdný prostor.	Nur ein leerer Bereich kann gelöscht werden.
+Rename Folder	Přejmenovat složku	Ordner umbenennen
+Rename Space	Přejmenovat prostor	Bereich umbenennen
+Rename Space…	Přejmenovat prostor…	Bereich umbenennen…
+Space name	Název prostoru	Name des Bereichs
+Switch to another Space first.	Nejdřív přepněte do jiného prostoru.	Wechsle zuerst in einen anderen Bereich.
+That is no longer in “%@”.	To už v „%@“ není.	Das ist nicht mehr in „%@“.
+The document and its saved versions are removed from this computer. This cannot be undone.	Dokument a jeho uložené verze budou z tohoto počítače odstraněny. Nelze to vrátit.	Das Dokument und seine gesicherten Versionen werden von diesem Computer entfernt. Das kann nicht widerrufen werden.
+They and their saved versions are removed from this computer. This cannot be undone.	Budou i se svými uloženými verzemi z tohoto počítače odstraněny. Nelze to vrátit.	Sie und ihre gesicherten Versionen werden von diesem Computer entfernt. Das kann nicht widerrufen werden.
+Version saved	Verze uložena	Version gesichert
+“%@” moved to Recently Deleted	„%@“ přesunuto do Nedávno smazaných	„%@“ nach „Zuletzt gelöscht“ bewegt
+Restored the version from %@. The version before it was saved.	Obnovena verze z %@. Předchozí verze byla uložena.	Version vom %@ wiederhergestellt. Die Version davor wurde gesichert.
+%@. Check the brackets and escapes, or turn off .* to search for the words.	%@. Zkontrolujte závorky a zpětná lomítka, nebo vypněte .* a hledejte slova.	%@. Prüfe Klammern und Backslashes oder schalte .* aus, um nach den Wörtern zu suchen.
+Any documents you haven't moved into a folder will appear here.	Zde se zobrazí dokumenty, které jste nepřesunuli do složky.	Hier erscheinen Dokumente, die du in keinen Ordner bewegt hast.
+Ascending	Vzestupně	Aufsteigend
+Descending	Sestupně	Absteigend
+Deleted documents stay for %@ days.	Smazané dokumenty zůstávají %@ dní.	Gelöschte Dokumente bleiben %@ Tage.
+Draft is local-first: nothing is shared with you yet. Sharing and collaboration are planned for v2.0, after sync (v1.x).	Draft je především místní: zatím s vámi nikdo nic nesdílí. Sdílení a spolupráce jsou plánovány pro v2.0, po synchronizaci (v1.x).	Draft arbeitet zuerst lokal: Noch ist nichts mit dir geteilt. Teilen und Zusammenarbeit sind für v2.0 geplant, nach dem Abgleich (v1.x).
+Empty document	Prázdný dokument	Leeres Dokument
+Last Updated	Naposledy změněno	Zuletzt geändert
+Layout	Rozvržení	Layout
+New document (Ctrl+N)	Nový dokument (Ctrl+N)	Neues Dokument (Strg+N)
+No documents match “%@”.	„%@“ neodpovídá žádný dokument.	Kein Dokument passt zu „%@“.
+No documents yet	Zatím žádné dokumenty	Noch keine Dokumente
+No documents yet. Press Ctrl+N to start writing.	Zatím žádné dokumenty. Začněte psát stisknutím Ctrl+N.	Noch keine Dokumente. Drücke Strg+N, um loszuschreiben.
+No matches	Nic nenalezeno	Keine Treffer
+No starred documents	Žádné dokumenty s hvězdičkou	Keine markierten Dokumente
+Nothing shared	Nic sdíleného	Nichts geteilt
+Search (Ctrl+F)	Hledat (Ctrl+F)	Suchen (Strg+F)
+Star a document to keep it close.	Označte dokument hvězdičkou, ať ho máte po ruce.	Markiere ein Dokument mit einem Stern, um es griffbereit zu haben.
+This folder is empty. Press Ctrl+N to write something here.	Tato složka je prázdná. Stiskněte Ctrl+N a něco sem napište.	Dieser Ordner ist leer. Drücke Strg+N, um hier etwas zu schreiben.
+Use a regular expression	Použít regulární výraz	Regulären Ausdruck verwenden
+· %@ matches	· %@ výskyt|· %@ výskyty|· %@ výskytů	· %@ Treffer|· %@ Treffer
+Collapse folder	Sbalit složku	Ordner einklappen
+Expand folder	Rozbalit složku	Ordner ausklappen
+Hide sidebar (Ctrl+\)	Skrýt postranní panel (Ctrl+\)	Seitenleiste ausblenden (Strg+\)
+Show sidebar (Ctrl+\)	Zobrazit postranní panel (Ctrl+\)	Seitenleiste einblenden (Strg+\)
+New folder (Ctrl+Shift+N)	Nová složka (Ctrl+Shift+N)	Neuer Ordner (Strg+Umschalt+N)
+New folder	Nová složka	Neuer Ordner
+Settings (Ctrl+,)	Nastavení (Ctrl+,)	Einstellungen (Strg+,)
+Show the vault folder	Zobrazit složku trezoru	Tresorordner zeigen
+Synced	Synchronizováno	Abgeglichen
+%@ documents · plain files you own. No account, no cloud.	%@ dokument · obyčejné soubory, které vám patří. Žádný účet, žádný cloud.|%@ dokumenty · obyčejné soubory, které vám patří. Žádný účet, žádný cloud.|%@ dokumentů · obyčejné soubory, které vám patří. Žádný účet, žádný cloud.	%@ Dokument · einfache Dateien, die dir gehören. Kein Konto, keine Cloud.|%@ Dokumente · einfache Dateien, die dir gehören. Kein Konto, keine Cloud.
+Close Other Tabs	Zavřít ostatní panely	Andere Tabs schließen
+Folder	Složka	Ordner
+Maximize	Maximalizovat	Maximieren
+Minimize	Minimalizovat	Minimieren
+Menu (F10)	Nabídka (F10)	Menü (F10)
+Show in Files	Zobrazit v souborech	Im Dateimanager zeigen
+Show Data Folder in Files	Zobrazit složku s daty v souborech	Datenordner im Dateimanager zeigen
+Show the Vault in Files	Zobrazit trezor v souborech	Tresor im Dateimanager zeigen
+# Saving, sync
+Could not undo	Nelze vrátit	Widerrufen fehlgeschlagen
+Draft is repairing your notes.	Draft opravuje vaše poznámky.	Draft repariert deine Notizen.
+There was nothing to change.	Nebylo co měnit.	Es gab nichts zu ändern.
+Your last changes could not be saved yet.	Vaše poslední změny se zatím nepodařilo uložit.	Deine letzten Änderungen konnten noch nicht gesichert werden.
+%@ more tasks are due	Termín má ještě %@ úkol|Termín mají ještě %@ úkoly|Termín má ještě %@ úkolů	%@ weitere Aufgabe ist fällig|%@ weitere Aufgaben sind fällig
+Could not show the reminder	Připomínku se nepodařilo zobrazit	Die Erinnerung konnte nicht gezeigt werden
+Open Tasks to see them.	Najdete je v Úkolech.	Öffne „Aufgaben“, um sie zu sehen.
+Another program changed the library file. Its version is kept in the vault's backups folder.	Soubor knihovny změnil jiný program. Jeho verze je uložena ve složce záloh trezoru.	Ein anderes Programm hat die Bibliotheksdatei geändert. Dessen Version liegt im Sicherungsordner des Tresors.
+Another program changed “%@”. Its version is kept in the vault's backups folder.	„%@“ změnil jiný program. Jeho verze je uložena ve složce záloh trezoru.	Ein anderes Programm hat „%@“ geändert. Dessen Version liegt im Sicherungsordner des Tresors.
+Could not rebuild the index	Rejstřík se nepodařilo obnovit	Der Index konnte nicht neu aufgebaut werden
+Could not save %@:	Nelze uložit %@:	%@ konnte nicht gesichert werden:
+Could not save the index	Rejstřík se nepodařilo uložit	Der Index konnte nicht gesichert werden
+Could not save the library:	Knihovnu se nepodařilo uložit:	Die Bibliothek konnte nicht gesichert werden:
+Draft could not save the library. It will try again.	Draft nemohl uložit knihovnu. Zkusí to znovu.	Draft konnte die Bibliothek nicht sichern. Es versucht es erneut.
+Draft could not save this document. It will try again.	Draft nemohl uložit tento dokument. Zkusí to znovu.	Draft konnte dieses Dokument nicht sichern. Es versucht es erneut.
+%@ Continue only if you deleted them yourself.	%@ Pokračujte jen tehdy, pokud jste je smazali sami.	%@ Fahre nur fort, wenn du sie selbst gelöscht hast.
+%@ documents were changed on two computers. The newer text is shown; both versions are in their history.	%@ dokument byl změněn na dvou počítačích. Zobrazuje se novější text; obě verze jsou v historii.|%@ dokumenty byly změněny na dvou počítačích. Zobrazuje se novější text; obě verze jsou v jejich historii.|%@ dokumentů bylo změněno na dvou počítačích. Zobrazuje se novější text; obě verze jsou v jejich historii.	%@ Dokument wurde auf zwei Computern geändert. Der neuere Text wird gezeigt; beide Versionen stehen im Verlauf.|%@ Dokumente wurden auf zwei Computern geändert. Der neuere Text wird gezeigt; beide Versionen stehen in ihrem Verlauf.
+Delete Everywhere	Smazat všude	Überall löschen
+Delete Everywhere…	Smazat všude…	Überall löschen…
+Delete these notes on all computers?	Smazat tyto poznámky na všech počítačích?	Diese Notizen auf allen Computern löschen?
+Sync:	Synchronizace:	Abgleich:
+The changes from your other computers could not be saved.	Změny z vašich dalších počítačů se nepodařilo uložit.	Die Änderungen von deinen anderen Computern konnten nicht gesichert werden.
+The library could not be saved.	Knihovnu se nepodařilo uložit.	Die Bibliothek konnte nicht gesichert werden.
+Turn Off	Vypnout	Ausschalten
+Turn off sync on this computer?	Vypnout synchronizaci v tomto počítači?	Abgleich auf diesem Computer ausschalten?
+Your notes stay here and on your other computers. They just stop being kept the same.	Poznámky zůstanou zde i na vašich dalších počítačích. Jen se přestanou udržovat stejné.	Deine Notizen bleiben hier und auf deinen anderen Computern. Sie werden nur nicht mehr gleich gehalten.
+Your own changes could not be saved yet.	Vaše vlastní změny se zatím nepodařilo uložit.	Deine eigenen Änderungen konnten noch nicht gesichert werden.
+“%@” was changed on two computers. The newer text is shown; both versions are in its history.	„%@“ bylo změněno na dvou počítačích. Zobrazuje se novější text; obě verze jsou v historii.	„%@“ wurde auf zwei Computern geändert. Der neuere Text wird gezeigt; beide Versionen stehen im Verlauf.
+%@ not here yet.	Ještě nedorazilo: %@.	Noch nicht da: %@.
+A folder that Syncthing, Dropbox, Nextcloud or a similar tool keeps the same on your computers.	Složka, kterou Syncthing, Dropbox, Nextcloud nebo podobný nástroj udržuje na vašich počítačích stejnou.	Ein Ordner, den Syncthing, Dropbox, Nextcloud oder ein ähnliches Programm auf deinen Computern gleich hält.
+Could not save the file	Soubor se nepodařilo uložit	Die Datei konnte nicht gesichert werden
+Could not turn on sync	Synchronizaci se nepodařilo zapnout	Der Abgleich konnte nicht eingeschaltet werden
+Different blocks edited on two computers are combined. If the same block was changed on both, the newer text stays and both versions are kept in the document's history.	Různé bloky upravené na dvou počítačích se spojí. Pokud byl na obou změněn stejný blok, zůstane novější text a obě verze budou v historii dokumentu.	Verschiedene Blöcke, die auf zwei Computern bearbeitet wurden, werden zusammengeführt. Wurde derselbe Block auf beiden geändert, bleibt der neuere Text und beide Versionen stehen im Verlauf.
+Draft for Mac has no sync of its own yet. This small program syncs its vault with the shared folder. It needs Node 20 or newer.	Draft pro Mac zatím vlastní synchronizaci nemá. Tento malý program synchronizuje jeho trezor se sdílenou složkou. Potřebuje Node 20 nebo novější.	Draft für Mac hat noch keinen eigenen Abgleich. Dieses kleine Programm gleicht seinen Tresor mit dem geteilten Ordner ab. Es braucht Node 20 oder neuer.
+Draft on a Mac	Draft na Macu	Draft auf einem Mac
+Hide	Skrýt	Ausblenden
+Join	Připojit	Beitreten
+Join this sync	Připojit se k této synchronizaci	Diesem Abgleich beitreten
+Last change %@	Poslední změna %@	Letzte Änderung %@
+Needed on every other computer. Anyone with this key and the folder can read your notes.	Potřebujete ho na každém dalším počítači. Kdo má tento klíč a složku, může číst vaše poznámky.	Wird auf jedem weiteren Computer gebraucht. Wer diesen Schlüssel und den Ordner hat, kann deine Notizen lesen.
+Notes are encrypted before they reach the folder, so whoever stores it cannot read them. Do not put the vault itself into a synced folder.	Poznámky se šifrují dřív, než se dostanou do složky, takže je ten, kdo ji uchovává, nepřečte. Samotný trezor do synchronizované složky nedávejte.	Notizen werden verschlüsselt, bevor sie in den Ordner kommen; wer ihn speichert, kann sie nicht lesen. Lege den Tresor selbst nicht in einen abgeglichenen Ordner.
+Notes from both sides are kept.	Zachovají se poznámky z obou stran.	Notizen von beiden Seiten bleiben erhalten.
+Save Companion…	Uložit doplněk…	Begleitprogramm sichern…
+Saved. The first lines of the file say how to use it.	Uloženo. Jak ho použít, stojí na prvních řádcích souboru.	Gesichert. Die ersten Zeilen der Datei erklären die Benutzung.
+Shared folder	Sdílená složka	Geteilter Ordner
+Start	Začít	Starten
+Start a new sync here	Začít zde novou synchronizaci	Hier einen neuen Abgleich starten
+Starting…	Spouštím…	Startet…
+Sync	Synchronizace	Abgleich
+Sync Now	Synchronizovat teď	Jetzt abgleichen
+Sync Settings	Nastavení synchronizace	Abgleich-Einstellungen
+Set Up Sync…	Nastavit synchronizaci…	Abgleich einrichten…
+Sync is on	Synchronizace je zapnutá	Abgleich ist an
+Sync key	Synchronizační klíč	Abgleichschlüssel
+Sync key copied	Synchronizační klíč zkopírován	Abgleichschlüssel kopiert
+Sync stopped	Synchronizace zastavena	Abgleich gestoppt
+Sync with your other computers	Synchronizace s dalšími počítači	Mit deinen anderen Computern abgleichen
+Syncing…	Synchronizuji…	Wird abgeglichen…
+This folder already holds a sync. Copy the key from the computer that made it.	V této složce už synchronizace je. Zkopírujte klíč z počítače, který ji vytvořil.	Dieser Ordner enthält schon einen Abgleich. Kopiere den Schlüssel von dem Computer, der ihn angelegt hat.
+Turn Off Sync…	Vypnout synchronizaci…	Abgleich ausschalten…
+Up to date, checked at %@.	Aktuální, zkontrolováno v %@.	Aktuell, geprüft um %@.
+Waiting for files from %@.	Čekám na soubory z %@.	Warte auf Dateien von %@.
+You get a key for your other computers.	Dostanete klíč pro své další počítače.	Du bekommst einen Schlüssel für deine anderen Computer.
+Could not start sync	Synchronizaci se nepodařilo spustit	Der Abgleich konnte nicht gestartet werden
+# Spelling, styles, support, tour
+%@ is ready	%@: připraveno	%@ ist bereit
+Add to Dictionary	Přidat do slovníku	Zum Wörterbuch hinzufügen
+Could not add the word	Slovo se nepodařilo přidat	Das Wort konnte nicht hinzugefügt werden
+Could not change spell checking	Kontrolu pravopisu se nepodařilo změnit	Die Rechtschreibprüfung konnte nicht geändert werden
+Could not correct the word	Slovo se nepodařilo opravit	Das Wort konnte nicht korrigiert werden
+Could not get the dictionary	Slovník se nepodařilo získat	Das Wörterbuch konnte nicht geladen werden
+Could not set up spell checking	Kontrolu pravopisu se nepodařilo nastavit	Die Rechtschreibprüfung konnte nicht eingerichtet werden
+Cut	Vyjmout	Ausschneiden
+Paste	Vložit	Einsetzen
+Paste as Plain Text	Vložit jako prostý text	Als reinen Text einsetzen
+Download the %@ dictionary?	Stáhnout slovník (%@)?	Wörterbuch laden (%@)?
+Downloading the %@ dictionary…	Stahuji slovník (%@)…	Wörterbuch wird geladen (%@)…
+It comes from Google, which keeps the dictionaries for Chromium. Nothing from your notes is sent.	Pochází od Googlu, který spravuje slovníky pro Chromium. Z poznámek se nic neposílá.	Es kommt von Google, das die Wörterbücher für Chromium bereithält. Aus deinen Notizen wird nichts gesendet.
+No suggestions	Žádné návrhy	Keine Vorschläge
+“%@” was added to your dictionary	„%@“ přidáno do vašeho slovníku	„%@“ wurde deinem Wörterbuch hinzugefügt
+Automatic accepts words of your system’s language and English.	Automaticky přijímá slova v jazyce systému a v angličtině.	„Automatisch“ akzeptiert Wörter in der Sprache deines Systems und Englisch.
+Check spelling	Kontrolovat pravopis	Rechtschreibung prüfen
+Checks %@ on this computer. Right-click a word for suggestions.	Kontroluje v tomto počítači: %@. Návrhy zobrazíte kliknutím pravým tlačítkem na slovo.	Prüft auf diesem Computer: %@. Rechtsklick auf ein Wort zeigt Vorschläge.
+Spelling	Pravopis	Rechtschreibung
+%@ documents will use %@ instead.	%@ dokument použije místo něj %@.|%@ dokumenty použijí místo něj %@.|%@ dokumentů použije místo něj %@.	%@ Dokument nutzt stattdessen %@.|%@ Dokumente nutzen stattdessen %@.
+Could not delete the style	Styl se nepodařilo smazat	Der Stil konnte nicht gelöscht werden
+Delete the style “%@”?	Smazat styl „%@“?	Stil „%@“ löschen?
+No document uses it.	Nepoužívá ho žádný dokument.	Kein Dokument benutzt ihn.
+Style name	Název stylu	Stilname
+More for %@	Další pro %@	Mehr für %@
+Text contrast %@:1	Kontrast textu %@:1	Textkontrast %@:1
+Could not open the log	Záznam nelze otevřít	Das Protokoll konnte nicht geöffnet werden
+Could not restart	Restart se nezdařil	Neustart fehlgeschlagen
+Could not take the screenshot	Snímek obrazovky se nepodařilo pořídit	Das Bildschirmfoto ist fehlgeschlagen
+Couldn't save the report	Hlášení se nepodařilo uložit	Der Bericht konnte nicht gesichert werden
+Could not count the attachments	Přílohy se nepodařilo spočítat	Die Anhänge konnten nicht gezählt werden
+Could not prepare the report	Hlášení se nepodařilo připravit	Der Bericht konnte nicht vorbereitet werden
+Draft saves, quits and opens your notes read-only. Open Draft normally to write again.	Draft vše uloží, ukončí se a otevře poznámky jen pro čtení. Chcete-li zase psát, otevřete Draft normálně.	Draft sichert, beendet sich und öffnet deine Notizen schreibgeschützt. Zum Schreiben öffnest du Draft wieder normal.
+Restart	Restartovat	Neu starten
+Restart in Safe Mode?	Restartovat v nouzovém režimu?	Im sicheren Modus neu starten?
+none (Draft has none)	žádné (Draft žádné nemá)	keine (Draft hat keine)
+none this session	v této relaci žádné	keine in dieser Sitzung
+That document no longer exists.	Ten dokument už neexistuje.	Dieses Dokument gibt es nicht mehr.
+Download it now, later from Settings → Assistant, or never. Draft works fully without it.	Stáhněte ho hned, později v Nastavení → Asistent, nebo nikdy. Draft plně funguje i bez něj.	Lade es jetzt, später in Einstellungen → Assistent oder nie. Draft funktioniert auch ohne vollständig.
+Draft tour	Prohlídka Draftu	Draft-Rundgang
+On an empty line, type / to add a block.	Na prázdném řádku napište / a přidejte blok.	Tippe in einer leeren Zeile /, um einen Block einzufügen.
+Select these words to see the formatting bar.	Vyberte tato slova a zobrazí se lišta formátování.	Wähle diese Wörter aus, um die Formatierungsleiste zu sehen.
+these words	tato slova	diese Wörter
+Settings → Data & Storage shows the folder.	Složku ukazuje Nastavení → Data a úložiště.	Einstellungen → Daten & Speicher zeigt den Ordner.
+Download Model (%@)	Stáhnout model (%@)	Modell laden (%@)
+# Updates
+Could not cancel	Nelze zrušit	Abbrechen fehlgeschlagen
+Couldn't install the update	Aktualizaci se nepodařilo nainstalovat	Das Update konnte nicht installiert werden
+Draft saves everything first, then quits and starts the installer. Choose Install on Quit to keep writing.	Draft nejdřív vše uloží, pak se ukončí a spustí instalátor. Chcete-li psát dál, zvolte Instalovat při ukončení.	Draft sichert zuerst alles, beendet sich dann und startet das Installationsprogramm. Wähle „Beim Beenden installieren“, um weiterzuschreiben.
+Install Now	Instalovat teď	Jetzt installieren
+Update check:	Kontrola aktualizací:	Update-Prüfung:
+Update	Aktualizovat	Aktualisieren
+Downloaded; it matches the checksum published with this version.	Staženo; odpovídá kontrolnímu součtu zveřejněnému s touto verzí.	Geladen; stimmt mit der zu dieser Version veröffentlichten Prüfsumme überein.
+Draft %@ is available	Draft %@ je k dispozici	Draft %@ ist verfügbar
+Open Download Page	Otevřít stránku ke stažení	Download-Seite öffnen
+Open its page, download the installer and run it. Your notes stay.	Otevřete její stránku, stáhněte instalátor a spusťte ho. Poznámky zůstanou.	Öffne die Seite, lade das Installationsprogramm und starte es. Deine Notizen bleiben.
+Quit and Install	Ukončit a nainstalovat	Beenden und installieren
+Released %@	Vydáno %@	Veröffentlicht %@
+What’s new	Co je nového	Neuigkeiten
+What's New in Draft %@	Co je nového v Draftu %@	Neu in Draft %@
+Everything Draft for Mac has	Všechno, co má Draft pro Mac	Alles, was Draft für Mac hat
+A tour, searchable Help, a Privacy page and a menu with every command (F10).	Prohlídka, nápověda s hledáním, stránka o soukromí a nabídka se všemi příkazy (F10).	Ein Rundgang, durchsuchbare Hilfe, eine Datenschutzseite und ein Menü mit allen Befehlen (F10).
+Crop covers, edit gradients, search open images and preview pasted links.	Ořez obálek, úprava přechodů, hledání volných obrázků a náhledy vložených odkazů.	Titelbilder zuschneiden, Verläufe bearbeiten, freie Bilder suchen und Vorschauen eingefügter Links.
+Czech and German.	Čeština a němčina.	Tschechisch und Deutsch.
+Recovery: check, repair and undo; browse attachments and backups; Safe Mode.	Obnova: kontrola, oprava a vrácení; procházení příloh a záloh; nouzový režim.	Wiederherstellung: prüfen, reparieren und widerrufen; Anhänge und Sicherungen ansehen; sicherer Modus.
+The Assistant opens in its own window, reads answers aloud and shows changes word by word.	Asistent se otevře ve vlastním okně, čte odpovědi nahlas a ukazuje změny slovo po slovu.	Der Assistent öffnet sich im eigenen Fenster, liest Antworten vor und zeigt Änderungen Wort für Wort.
+Updates can be downloaded and installed from inside Draft. Automatic checks stay off until you turn them on.	Aktualizace lze stáhnout a nainstalovat přímo z Draftu. Automatické kontroly jsou vypnuté, dokud je nezapnete.	Updates lassen sich direkt in Draft laden und installieren. Automatische Prüfungen bleiben aus, bis du sie einschaltest.
+# Document, panels
+Ratio	Poměr	Verhältnis
+Resize	Změnit velikost	Größe ändern
+The cover image could not be read.	Obrázek obálky nelze přečíst.	Das Titelbild konnte nicht gelesen werden.
+Edited %@ · %@	Upraveno %@ · %@	Bearbeitet %@ · %@
+Edited %@	Upraveno %@	Bearbeitet %@
+Find in Document	Najít v dokumentu	Im Dokument suchen
+Headings and nested pages appear here	Zde se zobrazí nadpisy a vnořené stránky	Hier erscheinen Überschriften und Unterseiten
+Images, files and links appear here	Zde se zobrazí obrázky, soubory a odkazy	Hier erscheinen Bilder, Dateien und Links
+Next match	Další výskyt	Nächster Treffer
+Previous match	Předchozí výskyt	Vorheriger Treffer
+Saved	Uloženo	Gesichert
+Saving…	Ukládám…	Wird gesichert…
+Type [[ in another document to link here	Odkaz sem vytvoříte napsáním [[ v jiném dokumentu	Tippe [[ in einem anderen Dokument, um hierher zu verlinken
+Type [] and a space to start a checklist	Seznam úkolů začnete napsáním [] a mezery	Tippe [] und ein Leerzeichen für eine Checkliste
+Next month	Příští měsíc	Nächster Monat
+Previous month	Předchozí měsíc	Voriger Monat
+Could not add the files	Soubory se nepodařilo přidat	Die Dateien konnten nicht hinzugefügt werden
+Could not add “%@”	„%@“ se nepodařilo přidat	„%@“ konnte nicht hinzugefügt werden
+Could not open the file	Soubor nelze otevřít	Die Datei konnte nicht geöffnet werden
+Could not open the page	Stránku nelze otevřít	Die Seite konnte nicht geöffnet werden
+Could not open the link	Odkaz nelze otevřít	Der Link konnte nicht geöffnet werden
+Could not open the folder	Složku nelze otevřít	Der Ordner konnte nicht geöffnet werden
+Link copied	Odkaz zkopírován	Link kopiert
+No link preview:	Žádný náhled odkazu:	Keine Linkvorschau:
+Pasted.%@	Vloženo.%@	Eingefügt.%@
+Description for screen readers	Popis pro čtečky obrazovky	Beschreibung für Bildschirmleser
+Full	Plná	Voll
+Full width	Celá šířka	Volle Breite
+Large	Velká	Groß
+Medium	Střední	Mittel
+Small	Malá	Klein
+Folder: %@. Nothing was changed. Earlier copies are in its “backups” folder.	Složka: %@. Nic se nezměnilo. Starší kopie jsou v její složce „backups“.	Ordner: %@. Nichts wurde geändert. Frühere Kopien liegen in seinem Ordner „backups“.
+Draft could not open your vault	Draft nemohl otevřít váš trezor	Draft konnte deinen Tresor nicht öffnen
+Show Vault Folder	Zobrazit složku trezoru	Tresorordner zeigen
+New document “%@”	Nový dokument „%@“	Neues Dokument „%@“
+OK	OK	OK
+Backdrop colours	Barvy pozadí	Hintergrundfarben
+Backdrop kind	Druh pozadí	Art des Hintergrunds
+Angle	Úhel	Winkel
+Color %@	Barva %@	Farbe %@
+Color %@ opacity	Krytí barvy %@	Deckkraft von Farbe %@
+Color %@ position	Pozice barvy %@	Position von Farbe %@
+Could not add the image	Obrázek se nepodařilo přidat	Das Bild konnte nicht hinzugefügt werden
+Could not download that image.	Obrázek se nepodařilo stáhnout.	Das Bild konnte nicht geladen werden.
+Focus across	Zaostření vodorovně	Fokus waagerecht
+Focus down	Zaostření svisle	Fokus senkrecht
+Gradient %@	Přechod %@	Verlauf %@
+Gradient %@ to %@	Přechod z %@ do %@	Verlauf von %@ nach %@
+Gradient type	Typ přechodu	Verlaufsart
+Image not downloaded:	Obrázek nestažen:	Bild nicht geladen:
+Library · %@ original scenes, offline	Knihovna · původní scény: %@, offline	Bibliothek · %@ eigene Szenen, offline
+Move %@ earlier	Posunout %@ dřív	%@ nach vorn bewegen
+Move %@ later	Posunout %@ později	%@ nach hinten bewegen
+Move %@ up	Posunout %@ nahoru	%@ nach oben bewegen
+Move %@ down	Posunout %@ dolů	%@ nach unten bewegen
+No images found.	Žádné obrázky nenalezeny.	Keine Bilder gefunden.
+No preview of an image:	Obrázek bez náhledu:	Keine Bildvorschau:
+Opacity	Krytí	Deckkraft
+Openly licensed images from Openverse.	Volně licencované obrázky z Openverse.	Frei lizenzierte Bilder von Openverse.
+Position	Pozice	Position
+Remove %@	Odebrat %@	%@ entfernen
+Remove color %@	Odebrat barvu %@	Farbe %@ entfernen
+Searching…	Hledám…	Suche läuft…
+Shuffle	Zamíchat	Mischen
+Solid	Jednolité	Einfarbig
+Strong contrast across the backdrop (%@:1). Toolbar buttons can be hard to see on part of it.	Pozadí má velký kontrast (%@:1). Tlačítka panelu mohou být místy špatně vidět.	Starker Kontrast im Hintergrund (%@:1). Symbolleistentasten können stellenweise schlecht zu sehen sein.
+Upload	Nahrát	Hochladen
+Backward	Pozpátku	Rückwärts
+Direction	Směr	Richtung
+Emboss color	Barva reliéfu	Prägefarbe
+Glow color	Barva záře	Leuchtfarbe
+Offset color	Barva posunu	Versatzfarbe
+Outline color	Barva obrysu	Konturfarbe
+Shadow color	Barva stínu	Schattenfarbe
+Plain color (when simplified)	Prostá barva (při zjednodušení)	Einfache Farbe (wenn vereinfacht)
+Fast	Rychle	Schnell
+Normal	Normálně	Normal
+Slow	Pomalu	Langsam
+Speed	Rychlost	Tempo
+Strength	Síla	Stärke
+Your system asks for more contrast, so effects show as one still, readable color.	Váš systém požaduje vyšší kontrast, takže se efekty zobrazují jako jedna stálá, čitelná barva.	Dein System verlangt mehr Kontrast, daher erscheinen Effekte als eine ruhige, lesbare Farbe.
+Align %@	Zarovnat: %@	Ausrichten: %@
+Block colours	Barvy bloku	Blockfarben
+Compact	Kompaktní	Kompakt
+Creates a nested page here and opens it. Ctrl+G turns the selected blocks into one.	Vytvoří zde vnořenou stránku a otevře ji. Ctrl+G do jedné převede vybrané bloky.	Erstellt hier eine Unterseite und öffnet sie. Strg+G macht aus den gewählten Blöcken eine.
+Feature	Výrazná	Hervorgehoben
+For colored words, select text and use the highlighter in the floating bar. Ctrl+Shift+B reapplies the last color.	Chcete-li obarvit slova, vyberte text a použijte zvýrazňovač v plovoucí liště. Ctrl+Shift+B použije poslední barvu.	Für farbige Wörter wähle Text aus und nutze den Textmarker in der schwebenden Leiste. Strg+Umschalt+B wendet die letzte Farbe erneut an.
+Icon	Ikona	Symbol
+Remove color and decoration	Odebrat barvu a dekoraci	Farbe und Dekoration entfernen
+Standard	Standardní	Standard
+Characters	Znaky	Zeichen
+Redo	Znovu	Wiederholen
+Remove Star	Odebrat hvězdičku	Stern entfernen
+Save a Version Now	Uložit verzi teď	Jetzt eine Version sichern
+Version History%@	Historie verzí%@	Versionsverlauf%@
+%@ · tailored	%@ · upraveno	%@ · angepasst
+Accent colours	Barvy zvýraznění	Akzentfarben
+Add cover image	Přidat obrázek obálky	Titelbild hinzufügen
+Replace cover image	Nahradit obrázek obálky	Titelbild ersetzen
+Edit cover	Upravit obálku	Titelbild bearbeiten
+Remove cover	Odebrat obálku	Titelbild entfernen
+Could not add the cover	Obálku se nepodařilo přidat	Das Titelbild konnte nicht hinzugefügt werden
+Adjust text color (%@:1 → %@:1)	Upravit barvu textu (%@:1 → %@:1)	Textfarbe anpassen (%@:1 → %@:1)
+All Styles	Všechny styly	Alle Stile
+Document colours	Barvy dokumentu	Dokumentfarben
+Text colours	Barvy textu	Textfarben
+Line	Čára	Linie
+Dots	Tečky	Punkte
+Dotted	Tečkovaná	Gepunktet
+Wave	Vlna	Welle
+Tape	Páska	Klebeband
+Low contrast (%@:1). Text may be hard to read. Adjusting keeps the hue and darkens or lightens the text to %@:1.	Nízký kontrast (%@:1). Text se může špatně číst. Úprava zachová odstín a text ztmaví nebo zesvětlí na %@:1.	Geringer Kontrast (%@:1). Der Text kann schwer lesbar sein. Das Anpassen behält den Farbton und macht den Text dunkler oder heller, bis %@:1.
+Mono	Neproporcionální	Mono
+Rounded	Zaoblené	Gerundet
+Serif	Patkové	Serif
+New documents use “%@”	Nové dokumenty používají „%@“	Neue Dokumente nutzen „%@“
+Insert a block	Vložit blok	Block einfügen
+Move to another folder	Přesunout do jiné složky	In anderen Ordner bewegen
+Open in Calendar	Otevřít v kalendáři	Im Kalender öffnen
+Style (Ctrl+Shift+S)	Styl (Ctrl+Shift+S)	Stil (Strg+Umschalt+S)
+Today’s note	Dnešní poznámka	Heutige Notiz
+Custom colour	Vlastní barva	Eigene Farbe
+Could not look for a second display	Druhou obrazovku se nepodařilo vyhledat	Ein zweiter Bildschirm konnte nicht gesucht werden
+Note	Poznámka	Notiz
+Skip	Přeskočit	Überspringen
+# Sketch and templates
+Could not save the sketch	Náčrt se nepodařilo uložit	Die Skizze konnte nicht gesichert werden
+Discard	Zahodit	Verwerfen
+Discard this drawing?	Zahodit tuto kresbu?	Diese Zeichnung verwerfen?
+Drawing area	Kreslicí plocha	Zeichenfläche
+Eraser	Guma	Radierer
+Highlighter	Zvýrazňovač	Textmarker
+Ink	Inkoust	Tinte
+Ink: follows the page's text	Inkoust: podle textu stránky	Tinte: folgt dem Text der Seite
+Marker	Fix	Marker
+Pen	Pero	Stift
+Redo (Ctrl+Shift+Z)	Znovu (Ctrl+Shift+Z)	Wiederholen (Strg+Umschalt+Z)
+Undo (Ctrl+Z)	Zpět (Ctrl+Z)	Widerrufen (Strg+Z)
+The picture could not be made.	Obrázek se nepodařilo vytvořit.	Das Bild konnte nicht erstellt werden.
+The strokes you drew now are lost.	Tahy, které jste teď nakreslili, se ztratí.	Die eben gezeichneten Striche gehen verloren.
+Width	Šířka	Breite
+Delete Template…	Smazat šablonu…	Vorlage löschen…
+Edit Template	Upravit šablonu	Vorlage bearbeiten
+Use Template	Použít šablonu	Vorlage verwenden
+No template matches.	Neodpovídá žádná šablona.	Keine Vorlage passt.
+Save any document as a template from its Info panel. Right-click your own to edit or delete it.	Každý dokument můžete uložit jako šablonu z jeho panelu Informace. Vlastní šablonu upravíte nebo smažete kliknutím pravým tlačítkem.	Sichere jedes Dokument über sein Info-Fenster als Vorlage. Rechtsklick auf eine eigene Vorlage, um sie zu bearbeiten oder zu löschen.
+%@ (template)	%@ (šablona)	%@ (Vorlage)
+Delete the template “%@”?	Smazat šablonu „%@“?	Vorlage „%@“ löschen?
+Documents made from it stay. This cannot be undone.	Dokumenty z ní vytvořené zůstanou. Nelze to vrátit.	Daraus erstellte Dokumente bleiben. Das kann nicht widerrufen werden.
+# Toolbar
+Block actions	Akce bloku	Blockaktionen
+Bold (Ctrl+B)	Tučné (Ctrl+B)	Fett (Strg+B)
+Italic (Ctrl+I)	Kurzíva (Ctrl+I)	Kursiv (Strg+I)
+Underline (Ctrl+U)	Podtržené (Ctrl+U)	Unterstrichen (Strg+U)
+Strikethrough (Ctrl+Shift+X)	Přeškrtnuté (Ctrl+Shift+X)	Durchgestrichen (Strg+Umschalt+X)
+Inline code (Ctrl+E)	Kód v textu (Ctrl+E)	Code im Text (Strg+E)
+Link (Ctrl+K)	Odkaz (Ctrl+K)	Link (Strg+K)
+Choose separator style…	Vybrat styl oddělovače…	Trennlinienstil wählen…
+Clear formatting	Vymazat formátování	Formatierung löschen
+Click for actions, drag to move	Kliknutím zobrazíte akce, tažením přesunete	Klicken für Aktionen, ziehen zum Bewegen
+Colours	Barvy	Farben
+Create “%@”	Vytvořit „%@“	„%@“ erstellen
+Delete table	Smazat tabulku	Tabelle löschen
+Delete row	Smazat řádek	Zeile löschen
+Delete column	Smazat sloupec	Spalte löschen
+Effect colour	Barva efektu	Effektfarbe
+Format selection	Formátovat výběr	Auswahl formatieren
+Highlight	Zvýraznění	Hervorhebung
+Highlight colours	Barvy zvýraznění	Hervorhebungsfarben
+Link	Odkaz	Link
+Link address	Adresa odkazu	Linkadresse
+More table actions	Další akce tabulky	Weitere Tabellenaktionen
+Open link	Otevřít odkaz	Link öffnen
+Paste or type a link	Vložte nebo napište odkaz	Link einsetzen oder eintippen
+Remove colours	Odebrat barvy	Farben entfernen
+Remove effect	Odebrat efekt	Effekt entfernen
+Remove link	Odebrat odkaz	Link entfernen
+Selected blocks	Vybrané bloky	Ausgewählte Blöcke
+Text effects	Textové efekty	Texteffekte
+# Version history
+Attachment comes back	Příloha se vrátí	Anhang kommt zurück
+Attachment not in this version	Příloha v této verzi není	Anhang nicht in dieser Version
+Could not read the version	Verzi nelze přečíst	Die Version konnte nicht gelesen werden
+Could not read the versions	Verze nelze přečíst	Die Versionen konnten nicht gelesen werden
+The note as it is now is saved as a version first. Ctrl+Z undoes the restore.	Současná podoba poznámky se nejdřív uloží jako verze. Ctrl+Z obnovení vrátí.	Die jetzige Notiz wird zuerst als Version gesichert. Strg+Z widerruft das Wiederherstellen.
+comes back	vrátí se	kommt zurück
+not in this version	v této verzi není	nicht in dieser Version
+text differs	liší se text	Text ist anders
+formatting differs	liší se formátování	Formatierung ist anders
+in another place	na jiném místě	an anderer Stelle
+and %@ more changes	a další změny: %@	und %@ weitere Änderungen
+“%@” · %@ versions on this computer	„%@“ · verze v tomto počítači: %@	„%@“ · Versionen auf diesem Computer: %@
+%@ blocks that other notes link to don't exist in this version. Those links are kept and work again if you undo.	%@ blok, na který odkazují jiné poznámky, v této verzi není. Odkazy zůstávají a po vrácení zase fungují.|%@ bloky, na které odkazují jiné poznámky, v této verzi nejsou. Odkazy zůstávají a po vrácení zase fungují.|%@ bloků, na které odkazují jiné poznámky, v této verzi není. Odkazy zůstávají a po vrácení zase fungují.	%@ Block, auf den andere Notizen verlinken, fehlt in dieser Version. Die Links bleiben und funktionieren nach dem Widerrufen wieder.|%@ Blöcke, auf die andere Notizen verlinken, fehlen in dieser Version. Die Links bleiben und funktionieren nach dem Widerrufen wieder.
+# Collections
+Add options under Fields first	Nejdřív přidejte možnosti v části Pole	Füge zuerst unter „Felder“ Optionen hinzu
+Add options under Fields first.	Nejdřív přidejte možnosti v části Pole.	Füge zuerst unter „Felder“ Optionen hinzu.
+Find a document	Najít dokument	Dokument suchen
+Find an option	Najít možnost	Option suchen
+Nothing matches “%@”.	„%@“ nic neodpovídá.	Nichts passt zu „%@“.
+Checkbox	Zaškrtávací pole	Checkbox
+Date	Datum	Datum
+Text	Text	Text
+Number	Číslo	Zahl
+Select	Výběr	Auswahl
+Multi-select	Vícenásobný výběr	Mehrfachauswahl
+Relation	Vztah	Verknüpfung
+Delete the field “%@”?	Smazat pole „%@“?	Feld „%@“ löschen?
+Field name	Název pole	Feldname
+Its value is removed from every item. Ctrl+Z brings it back.	Jeho hodnota se odebere ze všech položek. Ctrl+Z ji vrátí.	Sein Wert wird aus jedem Eintrag entfernt. Strg+Z holt ihn zurück.
+Match	Splnit	Erfüllt
+Options of %@	Možnosti pole %@	Optionen von %@
+Options, comma separated	Možnosti oddělené čárkou	Optionen, durch Komma getrennt
+Add %@	Přidat %@	%@ hinzufügen
+Average	Průměr	Durchschnitt
+Back (Ctrl+[)	Zpět (Ctrl+[)	Zurück (Strg+[)
+Board	Nástěnka	Tafel
+Table	Tabulka	Tabelle
+Click a field for ascending, again for descending, a third time to remove it	Kliknutím na pole seřadíte vzestupně, dalším sestupně, třetím řazení zrušíte	Klick auf ein Feld sortiert aufsteigend, der zweite absteigend, der dritte entfernt es
+Collection not found	Kolekce nenalezena	Sammlung nicht gefunden
+Count	Počet	Anzahl
+Empty	Prázdné	Leer
+Filled	Vyplněné	Ausgefüllt
+Checked	Zaškrtnuté	Angehakt
+Group: %@	Seskupení: %@	Gruppierung: %@
+Max	Maximum	Maximum
+Min	Minimum	Minimum
+No value	Bez hodnoty	Kein Wert
+Sum	Součet	Summe
+This collection is no longer in its document.	Tato kolekce už ve svém dokumentu není.	Diese Sammlung ist nicht mehr in ihrem Dokument.
+# Planner
+Add a task to today’s note	Přidat úkol do dnešní poznámky	Aufgabe zur heutigen Notiz hinzufügen
+Completed	Hotové	Erledigt
+Completed tasks appear here.	Zde se zobrazí hotové úkoly.	Hier erscheinen erledigte Aufgaben.
+Daily note	Denní poznámka	Tagesnotiz
+Empty task	Prázdný úkol	Leere Aufgabe
+Inbox	Schránka	Eingang
+No document uses this tag now.	Tento štítek teď žádný dokument nepoužívá.	Kein Dokument nutzt diesen Tag gerade.
+No tasks	Žádné úkoly	Keine Aufgaben
+Nothing due today. Tasks in today's daily note, or with @today, appear here.	Dnes nemá termín nic. Zobrazí se tu úkoly z dnešní denní poznámky nebo s @today.	Heute ist nichts fällig. Aufgaben aus der heutigen Tagesnotiz oder mit @today erscheinen hier.
+Nothing overdue.	Nic po termínu.	Nichts überfällig.
+Overdue	Po termínu	Überfällig
+Upcoming	Nadcházející	Demnächst
+Pick a Date…	Vybrat datum…	Datum wählen…
+Previous day	Předchozí den	Voriger Tag
+Next day	Další den	Nächster Tag
+Tag colour	Barva štítku	Tag-Farbe
+Tag colours	Barvy štítku	Tag-Farben
+Task completed	Úkol dokončen	Aufgabe erledigt
+Tasks with a future date (type @ in a task to pick one) appear here.	Zobrazí se tu úkoly s budoucím datem (vyberete ho napsáním @ v úkolu).	Aufgaben mit künftigem Datum (tippe @ in einer Aufgabe, um eins zu wählen) erscheinen hier.
+Tasks without a date appear here. Type [] and a space in any document to add one.	Zobrazí se tu úkoly bez data. Přidáte je napsáním [] a mezery v libovolném dokumentu.	Aufgaben ohne Datum erscheinen hier. Tippe [] und ein Leerzeichen in einem beliebigen Dokument, um eine hinzuzufügen.
+Today (Ctrl+Shift+D)	Dnes (Ctrl+Shift+D)	Heute (Strg+Umschalt+D)
+# Recovery pages
+%@ backups · %@	%@ záloha · %@|%@ zálohy · %@|%@ záloh · %@	%@ Sicherung · %@|%@ Sicherungen · %@
+%@ backups, %@. The newest version of each note is always kept.	Zálohy: %@, %@. Nejnovější verze každé poznámky se vždy zachová.	Sicherungen: %@, %@. Die neueste Version jeder Notiz bleibt immer erhalten.
+%@ notes have versions%@	Poznámky s verzemi: %@%@	Notizen mit Versionen: %@%@
+· oldest %@	· nejstarší %@	· älteste %@
+Could not check	Kontrola se nezdařila	Prüfung fehlgeschlagen
+Could not check the vault	Trezor se nepodařilo zkontrolovat	Der Tresor konnte nicht geprüft werden
+Could not move the backups	Zálohy se nepodařilo přesunout	Die Sicherungen konnten nicht bewegt werden
+Could not move the files	Soubory se nepodařilo přesunout	Die Dateien konnten nicht bewegt werden
+Could not plan	Plán se nepodařilo připravit	Planung fehlgeschlagen
+Could not plan the repair	Opravu se nepodařilo naplánovat	Die Reparatur konnte nicht geplant werden
+Could not plan the recovery	Obnovu se nepodařilo naplánovat	Die Wiederherstellung konnte nicht geplant werden
+Could not recover	Obnova se nezdařila	Wiederherstellung fehlgeschlagen
+Could not read the attachments	Přílohy nelze přečíst	Die Anhänge konnten nicht gelesen werden
+Could not read the backup	Zálohu nelze přečíst	Die Sicherung konnte nicht gelesen werden
+Could not read the backups	Zálohy nelze přečíst	Die Sicherungen konnten nicht gelesen werden
+Could not roll back	Vrácení se nezdařilo	Zurücksetzen fehlgeschlagen
+Could not repair	Oprava se nezdařila	Reparatur fehlgeschlagen
+Could not restore	Obnovení se nezdařilo	Wiederherstellen fehlgeschlagen
+Could not create the backup	Zálohu se nepodařilo vytvořit	Die Sicherung konnte nicht erstellt werden
+Could not open your notes	Poznámky nelze otevřít	Deine Notizen konnten nicht geöffnet werden
+Draft keeps the newest 30 automatic versions of each note (one every 10 minutes while you edit) and 30 you save yourself; notes stay in Recently Deleted for 30 days.	Draft uchovává posledních 30 automatických verzí každé poznámky (při úpravách jednu za 10 minut) a 30 verzí, které uložíte sami; v Nedávno smazaných zůstávají poznámky 30 dní.	Draft behält die neuesten 30 automatischen Versionen jeder Notiz (beim Bearbeiten alle 10 Minuten eine) und 30, die du selbst sicherst; in „Zuletzt gelöscht“ bleiben Notizen 30 Tage.
+Draft updates a copy of the vault in memory to this version's format, reads it back and compares every note, title, block id and link. The real vault is never touched.	Draft v paměti převede kopii trezoru do formátu této verze, znovu ji načte a porovná každou poznámku, název, ID bloku a odkaz. Skutečného trezoru se nedotkne.	Draft bringt eine Kopie des Tresors im Arbeitsspeicher auf das Format dieser Version, liest sie zurück und vergleicht jede Notiz, jeden Titel, jede Block-ID und jeden Link. Der echte Tresor bleibt unberührt.
+The copy migrated and read back with nothing lost (%@ notes).	Kopie byla převedena a znovu načtena bez ztráty (poznámky: %@).	Die Kopie wurde umgestellt und ohne Verlust zurückgelesen (Notizen: %@).
+In %@%@	V: %@%@	In %@%@
+Missing	Chybí	Fehlt
+Unused	Nepoužité	Unbenutzt
+Used	Použité	Benutzt
+Move %@ unused files to backups/?	Přesunout %@ nepoužitý soubor do backups/?|Přesunout %@ nepoužité soubory do backups/?|Přesunout %@ nepoužitých souborů do backups/?	%@ unbenutzte Datei nach backups/ bewegen?|%@ unbenutzte Dateien nach backups/ bewegen?
+Moved %@ unused files to backups/.	%@ nepoužitý soubor přesunut do backups/.|%@ nepoužité soubory přesunuty do backups/.|%@ nepoužitých souborů přesunuto do backups/.	%@ unbenutzte Datei nach backups/ bewegt.|%@ unbenutzte Dateien nach backups/ bewegt.
+Moved %@ backups to the trash. You can put them back from there.	%@ záloha přesunuta do koše. Můžete ji odtud vrátit.|%@ zálohy přesunuty do koše. Můžete je odtud vrátit.|%@ záloh přesunuto do koše. Můžete je odtud vrátit.	%@ Sicherung in den Papierkorb gelegt. Du kannst sie von dort zurücklegen.|%@ Sicherungen in den Papierkorb gelegt. Du kannst sie von dort zurücklegen.
+Nothing is deleted; Undo puts them back. To remove them for good, use Backups › Move to Trash.	Nic se nesmaže; Zpět je vrátí. Natrvalo je odstraníte přes Zálohy › Přesunout do koše.	Nichts wird gelöscht; „Widerrufen“ legt sie zurück. Endgültig entfernst du sie über Sicherungen › In den Papierkorb legen.
+Restored the backup. The version before it was backed up.	Záloha obnovena. Předchozí verze byla zazálohována.	Sicherung wiederhergestellt. Die Version davor wurde gesichert.
+These backups leave Draft's vault and go to the system's trash. They are gone for good only when you empty it.	Tyto zálohy opustí trezor Draftu a přejdou do systémového koše. Natrvalo zmizí, až ho vysypete.	Diese Sicherungen verlassen Drafts Tresor und kommen in den Papierkorb des Systems. Endgültig weg sind sie erst, wenn du ihn leerst.
+last used %@	naposledy použito %@	zuletzt benutzt %@
+· rolled back	· vráceno zpět	· zurückgesetzt
+%@ findings	%@ nález|%@ nálezy|%@ nálezů	%@ Befund|%@ Befunde
+%@ notes and %@ attachments checked.	Zkontrolováno: poznámky %@, přílohy %@.	Geprüft: %@ Notizen und %@ Anhänge.
+%@ problems	%@ problém|%@ problémy|%@ problémů	%@ Problem|%@ Probleme
+Backup saved: %@ files	Záloha uložena: %@ soubor|Záloha uložena: %@ soubory|Záloha uložena: %@ souborů	Sicherung erstellt: %@ Datei|Sicherung erstellt: %@ Dateien
+Before writing, Draft copies the files this touches to the backups folder. After writing it checks the vault again; if anything is wrong, every file is put back and nothing changes.%@	Před zápisem Draft zkopíruje dotčené soubory do složky záloh. Po zápisu trezor znovu zkontroluje; pokud něco nesedí, všechny soubory vrátí a nic se nezmění.%@	Vor dem Schreiben kopiert Draft die betroffenen Dateien in den Sicherungsordner. Danach prüft es den Tresor erneut; stimmt etwas nicht, wird jede Datei zurückgelegt und nichts ändert sich.%@
+Both start from your note files. Rebuilding the library keeps every note's folder, Space, star, nesting and unknown fields; it only adds notes the library is missing and refreshes titles and counts.	Obojí vychází ze souborů poznámek. Obnova knihovny zachová u každé poznámky složku, prostor, hvězdičku, vnoření i neznámá pole; jen doplní chybějící poznámky a obnoví názvy a počty.	Beides geht von deinen Notizdateien aus. Der Neuaufbau der Bibliothek behält Ordner, Bereich, Stern, Verschachtelung und unbekannte Felder jeder Notiz; er ergänzt nur fehlende Notizen und aktualisiert Titel und Zählungen.
+Critical	Kritické	Kritisch
+Warning	Varování	Warnung
+Tidy-up	Úklid	Aufräumen
+Draft for Mac can restore it too.	Umí ji obnovit i Draft pro Mac.	Draft für Mac kann sie auch wiederherstellen.
+Extracts into a new folder and runs Vault Check on it.	Rozbalí se do nové složky a spustí se na ní Kontrola trezoru.	Entpackt in einen neuen Ordner und führt dort die Tresorprüfung aus.
+Files: %@%@	Soubory: %@%@	Dateien: %@%@
+Last repair	Poslední oprava	Letzte Reparatur
+Left as it is: %@	Ponecháno, jak je: %@	Bleibt, wie es ist: %@
+No automatic repair. Draft leaves this as it is.	Bez automatické opravy. Draft to nechá, jak to je.	Keine automatische Reparatur. Draft lässt das, wie es ist.
+One .zip with every note, attachment, version and backup, your settings, and a checksum for each file. It is not encrypted. Restoring puts it in a new folder and checks it; it never writes over your vault.	Jeden .zip se všemi poznámkami, přílohami, verzemi a zálohami, nastavením a kontrolním součtem každého souboru. Není zašifrovaný. Obnova ho uloží do nové složky a zkontroluje; váš trezor nikdy nepřepíše.	Eine .zip mit jeder Notiz, jedem Anhang, jeder Version und Sicherung, deinen Einstellungen und einer Prüfsumme je Datei. Sie ist nicht verschlüsselt. Beim Wiederherstellen kommt sie in einen neuen Ordner und wird geprüft; dein Tresor wird nie überschrieben.
+Rebuilt library.json from your notes. A backup was made first.	library.json byl znovu vytvořen z poznámek. Nejdřív vznikla záloha.	library.json wurde aus deinen Notizen neu aufgebaut. Zuvor wurde eine Sicherung erstellt.
+Repair %@	Opravit %@	%@ reparieren
+Repaired %@. A backup was made first.	Opraveno: %@. Nejdřív vznikla záloha.	Repariert: %@. Zuvor wurde eine Sicherung erstellt.
+Restored %@ notes into %@%@	Obnoveno poznámek: %@ do %@%@	%@ Notizen wiederhergestellt in %@%@
+The files it changed go back to how they were %@. Their current contents are kept in the vault’s backups folder.	Změněné soubory se vrátí do podoby %@. Jejich současný obsah zůstane ve složce záloh trezoru.	Die geänderten Dateien werden wieder, wie sie %@ waren. Ihr jetziger Inhalt bleibt im Sicherungsordner des Tresors.
+Undo Repair	Vrátit opravu	Reparatur widerrufen
+Undo the last repair?	Vrátit poslední opravu?	Letzte Reparatur widerrufen?
+Undo…	Vrátit…	Widerrufen…
+Working…	Pracuji…	Läuft…
+Recovery: %@	Obnova: %@	Wiederherstellung: %@
+library.json already matches your notes.	library.json už odpovídá vašim poznámkám.	library.json passt bereits zu deinen Notizen.
+Put back %@ files from before the migration. Quit Draft and open the older version to keep using it.	Vráceno souborů z doby před převodem: %@. Ukončete Draft a používejte dál starší verzi.	%@ Dateien von vor der Umstellung zurückgelegt. Beende Draft und öffne die ältere Version, um sie weiter zu nutzen.
+# Settings
+Could not measure the vault	Velikost trezoru se nepodařilo zjistit	Der Tresor konnte nicht gemessen werden
+Could not open the notices	Licence nelze otevřít	Die Hinweise konnten nicht geöffnet werden
+Draft for Linux and Windows. Free software under the AGPL-3.0.	Draft pro Linux a Windows. Svobodný software pod licencí AGPL-3.0.	Draft für Linux und Windows. Freie Software unter der AGPL-3.0.
+Draft only contacts GitHub, where its versions are published, when you click Check for Updates or turn on automatic checks. It sends nothing about you or your notes; the request is an ordinary download of the list of versions.	Draft se spojí s GitHubem, kde vycházejí jeho verze, jen když kliknete na Zkontrolovat aktualizace nebo zapnete automatické kontroly. Neposílá nic o vás ani o poznámkách; jde o obyčejné stažení seznamu verzí.	Draft verbindet sich mit GitHub, wo seine Versionen erscheinen, nur wenn du auf „Nach Updates suchen“ klickst oder automatische Prüfungen einschaltest. Es sendet nichts über dich oder deine Notizen; die Anfrage lädt nur die Versionsliste.
+Fonts, icons, the editor and the Assistant's engine, with their licenses.	Písma, ikony, editor a výpočetní jádro asistenta i s licencemi.	Schriften, Symbole, der Editor und die Engine des Assistenten, mit ihren Lizenzen.
+Measuring…	Měřím…	Wird gemessen…
+No account, no cloud, no tracking.	Žádný účet, žádný cloud, žádné sledování.	Kein Konto, keine Cloud, kein Tracking.
+Source	Zdroj	Quelle
+Version %@	Verze %@	Version %@
+library.json is the index, docs/ holds one JSON file per document, assets/ holds images, backups/ holds copies made before any format change. It is the same format as Draft for Mac. Do not open one folder in two apps at the same time; to have the same notes on two computers, use Sync.	library.json je rejstřík, docs/ obsahuje jeden soubor JSON pro každý dokument, assets/ obrázky a backups/ kopie z doby před změnou formátu. Formát je stejný jako u Draftu pro Mac. Neotevírejte jednu složku ve dvou aplikacích najednou; chcete-li mít stejné poznámky na dvou počítačích, použijte synchronizaci.	library.json ist der Index, docs/ enthält eine JSON-Datei je Dokument, assets/ die Bilder, backups/ Kopien von vor jeder Formatänderung. Es ist dasselbe Format wie bei Draft für Mac. Öffne einen Ordner nicht gleichzeitig in zwei Apps; für dieselben Notizen auf zwei Computern nutze den Abgleich.
+Also ignore (comma separated, e.g. todo, wip)	Ignorovat také (oddělené čárkou, např. todo, wip)	Auch ignorieren (durch Komma getrennt, z. B. todo, wip)
+Amber	Jantarová	Bernstein
+Blue	Modrá	Blau
+Graphite	Grafitová	Graphit
+Green	Zelená	Grün
+Indigo	Indigová	Indigo
+Pink	Růžová	Rosa
+Purple	Fialová	Lila
+Dark	Tmavý	Dunkel
+Light	Světlý	Hell
+System	Systém	System
+System setting	Podle systému	Systemeinstellung
+Daily notes are always in Calendar and Quick Open. Ctrl+Shift+D opens today's note; there is never more than one note per day.	Denní poznámky najdete vždy v Kalendáři a Rychlém otevření. Ctrl+Shift+D otevře dnešní; na každý den je vždy jen jedna.	Tagesnotizen sind immer im Kalender und in „Schnell öffnen“. Strg+Umschalt+D öffnet die heutige; es gibt nie mehr als eine pro Tag.
+Everything the keyboard can do, with a search.	Vše, co umí klávesnice, s hledáním.	Alles, was die Tastatur kann, mit Suche.
+Index rebuilt	Rejstřík obnoven	Index neu aufgebaut
+Local notifications on this computer only, while Draft is open. What came up while it was closed is shown at the next start, for up to a day.	Jen místní oznámení v tomto počítači, dokud je Draft otevřený. Co přišlo, když byl zavřený, se ukáže při dalším spuštění, nejdéle den zpětně.	Nur lokale Mitteilungen auf diesem Computer, solange Draft offen ist. Was anfiel, während es geschlossen war, erscheint beim nächsten Start, höchstens einen Tag lang.
+Monday	Pondělí	Montag
+Sunday	Neděle	Sonntag
+None (empty note)	Žádná (prázdná poznámka)	Keine (leere Notiz)
+Panels and screens fade instead of moving. Your system's own setting for this does the same.	Panely a obrazovky se prolínají místo pohybu. Stejně působí i nastavení vašeho systému.	Fenster und Ansichten blenden über, statt sich zu bewegen. Die Einstellung deines Systems bewirkt dasselbe.
+When your system asks for more contrast, show effects as one still, readable color: no gradients, Spectrum motion, glow, shadow or outline. Effect colors are kept readable either way.	Když váš systém požaduje vyšší kontrast, zobrazit efekty jednou stálou čitelnou barvou: bez přechodů, pohybu Spektra, záře, stínu a obrysu. Barvy efektů zůstávají čitelné v obou případech.	Wenn dein System mehr Kontrast verlangt, Effekte als eine ruhige, lesbare Farbe zeigen: ohne Verläufe, Spektrum-Bewegung, Leuchten, Schatten oder Kontur. Effektfarben bleiben in beiden Fällen lesbar.
+Agents connect with the command shown in Agents Settings. They read notes and propose changes; nothing changes until you apply a proposal, and one Undo reverses it. Destructive changes need your permission per agent.	Agenti se připojují příkazem z nastavení Agenti. Čtou poznámky a navrhují změny; nic se nezmění, dokud návrh nepoužijete, a jedno Zpět ho vrátí. Destruktivní změny potřebují vaše povolení pro každého agenta.	Agenten verbinden sich mit dem Befehl aus den Agenten-Einstellungen. Sie lesen Notizen und schlagen Änderungen vor; nichts ändert sich, bis du einen Vorschlag anwendest, und einmal Widerrufen nimmt ihn zurück. Destruktive Änderungen brauchen deine Erlaubnis je Agent.
+Check for Updates… is in the Help menu. Automatic checks are off until you turn them on. A downloaded update is compared to the checksum published with it before its installer starts.	Zkontrolovat aktualizace… najdete v nabídce Nápověda. Automatické kontroly jsou vypnuté, dokud je nezapnete. Stažená aktualizace se před spuštěním instalátoru porovná se zveřejněným kontrolním součtem.	„Nach Updates suchen…“ ist im Menü „Hilfe“. Automatische Prüfungen sind aus, bis du sie einschaltest. Ein geladenes Update wird vor dem Start des Installationsprogramms mit der veröffentlichten Prüfsumme verglichen.
+Draft saves a version every 10 minutes while you edit; Save Version Now (Ctrl+Alt+S) keeps one on purpose. Version History (Ctrl+Alt+Y) shows the differences and restores with one Undo.	Při úpravách Draft ukládá verzi každých 10 minut; Uložit verzi teď (Ctrl+Alt+S) uchová verzi záměrně. Historie verzí (Ctrl+Alt+Y) ukazuje rozdíly a obnovení lze jedním krokem vrátit.	Draft sichert beim Bearbeiten alle 10 Minuten eine Version; „Version jetzt sichern“ (Strg+Alt+S) behält bewusst eine. Der Versionsverlauf (Strg+Alt+Y) zeigt die Unterschiede und stellt mit einmal Widerrufen wieder her.
+Every editor command has a shortcut; the Format, Insert and Table menus list them. Ctrl+O opens Quick Open for documents, blocks and commands.	Každý příkaz editoru má zkratku; najdete je v nabídkách Formát, Vložit a Tabulka. Ctrl+O otevře Rychlé otevření dokumentů, bloků a příkazů.	Jeder Editorbefehl hat einen Kurzbefehl; die Menüs Format, Einfügen und Tabelle zeigen sie. Strg+O öffnet „Schnell öffnen“ für Dokumente, Blöcke und Befehle.
+If something looks wrong, check the vault (Settings › Recovery). Restarting in Safe Mode opens your notes read-only. Starting Draft with --safe-mode does the same.	Pokud něco nevypadá správně, zkontrolujte trezor (Nastavení › Obnova). Restart v nouzovém režimu otevře poznámky jen pro čtení. Totéž udělá spuštění Draftu s --safe-mode.	Wenn etwas nicht stimmt, prüfe den Tresor (Einstellungen › Wiederherstellung). Ein Neustart im sicheren Modus öffnet deine Notizen schreibgeschützt. Draft mit --safe-mode zu starten bewirkt dasselbe.
+No help topic matches “%@”.	„%@“ neodpovídá žádné téma nápovědy.	Kein Hilfethema passt zu „%@“.
+Sync keeps Draft on two or more computers the same through a folder they share, for example with Syncthing or Dropbox. What it writes there is encrypted with a key only your computers have.	Synchronizace udržuje Draft na dvou či více počítačích stejný přes sdílenou složku, například pomocí Syncthingu nebo Dropboxu. Co do ní zapíše, je zašifrováno klíčem, který mají jen vaše počítače.	Der Abgleich hält Draft auf zwei oder mehr Computern über einen geteilten Ordner gleich, etwa mit Syncthing oder Dropbox. Was dort geschrieben wird, ist mit einem Schlüssel verschlüsselt, den nur deine Computer haben.
+The same notes on two computers	Stejné poznámky na dvou počítačích	Dieselben Notizen auf zwei Computern
+A language that didn't come with Draft is downloaded once from Google's dictionary server when you pick it. Words you write are checked on this computer.	Jazyk, který není součástí Draftu, se po výběru jednou stáhne ze slovníkového serveru Googlu. Slova, která píšete, se kontrolují v tomto počítači.	Eine Sprache, die nicht mit Draft kam, wird bei der Auswahl einmal von Googles Wörterbuchserver geladen. Deine Wörter werden auf diesem Computer geprüft.
+Agents talk to Draft on this computer. Every change they want is a proposal you review.	Agenti komunikují s Draftem v tomto počítači. Každá jejich změna je návrh, který zkontrolujete.	Agenten sprechen auf diesem Computer mit Draft. Jede gewünschte Änderung ist ein Vorschlag, den du prüfst.
+Downloads the list of Draft versions from GitHub over HTTPS. Sends nothing about you.	Stáhne z GitHubu přes HTTPS seznam verzí Draftu. Neposílá nic o vás.	Lädt die Liste der Draft-Versionen über HTTPS von GitHub. Sendet nichts über dich.
+Draft doesn't add its own encryption yet. When your system encrypts its disk, that covers the vault too.	Draft zatím vlastní šifrování nepřidává. Pokud systém šifruje disk, platí to i pro trezor.	Draft verschlüsselt noch nicht selbst. Wenn dein System seine Festplatte verschlüsselt, gilt das auch für den Tresor.
+Editor Settings	Nastavení editoru	Editor-Einstellungen
+Kept until you quit	Uchován do ukončení	Bleibt bis zum Beenden
+Loads the title and description of a pasted web address from that website.	Načte název a popis vložené webové adresy z daného webu.	Lädt Titel und Beschreibung einer eingefügten Webadresse von dieser Website.
+Not by Draft	Ne Draftem	Nicht durch Draft
+Only when you choose one	Jen když nějaký vyberete	Nur wenn du eins auswählst
+Saved in your system’s keyring	Uložen v klíčence systému	Im Schlüsselbund deines Systems gesichert
+Spelling dictionaries	Slovníky pravopisu	Rechtschreibwörterbücher
+Writes encrypted copies into a folder you choose. Draft sends nothing itself; the program that shares that folder between your computers does.	Zapisuje zašifrované kopie do vybrané složky. Draft sám nic neposílá; to dělá program, který složku mezi počítači sdílí.	Schreibt verschlüsselte Kopien in einen Ordner deiner Wahl. Draft selbst sendet nichts; das macht das Programm, das den Ordner zwischen deinen Computern teilt.
+# Installer and system windows
+A quiet place to think. Your notes stay on this computer as plain files you own.	Klidné místo k přemýšlení. Poznámky zůstávají v tomto počítači jako obyčejné soubory, které vám patří.	Ein ruhiger Ort zum Denken. Deine Notizen bleiben als einfache Dateien, die dir gehören, auf diesem Computer.
+Draft could not be opened: %@	Draft nelze otevřít: %@	Draft konnte nicht geöffnet werden: %@
+Draft is installed	Draft je nainstalován	Draft ist installiert
+Draft is ready	Draft je připraven	Draft ist bereit
+Draft was removed	Draft byl odstraněn	Draft wurde entfernt
+Install	Nainstalovat	Installieren
+Install Again	Nainstalovat znovu	Erneut installieren
+Install Draft	Instalace Draftu	Draft installieren
+Installing	Instaluji	Installation
+Installing Draft…	Instaluji Draft…	Draft wird installiert…
+Open Draft	Otevřít Draft	Draft öffnen
+Removing Draft…	Odstraňuji Draft…	Draft wird entfernt…
+The app goes away. Your notes stay in this folder:	Aplikace se odstraní. Poznámky zůstanou v této složce:	Die App wird entfernt. Deine Notizen bleiben in diesem Ordner:
+This takes a moment.	Chvilku to potrvá.	Das dauert einen Moment.
+Uninstall	Odinstalovat	Deinstallieren
+Uninstall Draft	Odinstalovat Draft	Draft deinstallieren
+Uninstall Draft?	Odinstalovat Draft?	Draft deinstallieren?
+Update Draft	Aktualizovat Draft	Draft aktualisieren
+Version %@ is already on this computer.	Verze %@ už v tomto počítači je.	Version %@ ist schon auf diesem Computer.
+Version %@ is installed. This replaces it with %@. Your notes stay as they are.	Je nainstalována verze %@. Nahradí se verzí %@. Poznámky zůstanou, jak jsou.	Version %@ ist installiert. Sie wird durch %@ ersetzt. Deine Notizen bleiben, wie sie sind.
+Version %@ · for your user only, no password needed	Verze %@ · jen pro vašeho uživatele, bez hesla	Version %@ · nur für dein Benutzerkonto, ohne Passwort
+You will find it in your app launcher. The downloaded file is no longer needed.	Najdete ho ve spouštěči aplikací. Stažený soubor už nepotřebujete.	Du findest es in deiner App-Übersicht. Die geladene Datei wird nicht mehr gebraucht.
+Your notes are still in this folder:	Poznámky jsou stále v této složce:	Deine Notizen liegen weiter in diesem Ordner:
+Choose an image	Vyberte obrázek	Bild wählen
+Images	Obrázky	Bilder
+Attach files	Připojit soubory	Dateien anhängen
+Export to folder	Exportovat do složky	In Ordner exportieren
+Export website to folder	Exportovat web do složky	Website in Ordner exportieren
+Export	Exportovat	Exportieren
+Import CSV	Importovat CSV	CSV importieren
+Draft is still saving.	Draft ještě ukládá.	Draft sichert noch.
+Quit anyway? The last changes may be lost.	Přesto ukončit? Poslední změny se mohou ztratit.	Trotzdem beenden? Die letzten Änderungen können verloren gehen.
+Keep Waiting	Počkat	Weiter warten
+Quit Anyway	Přesto ukončit	Trotzdem beenden
+Draft could not start	Draft nelze spustit	Draft konnte nicht starten
+The installer could not start	Instalátor nelze spustit	Das Installationsprogramm konnte nicht starten
+Choose a Draft backup archive	Vyberte archiv se zálohou Draftu	Draft-Sicherungsarchiv wählen
+Draft backup	Záloha Draftu	Draft-Sicherung
+Save the report in	Uložit hlášení do	Bericht sichern in
+Save Here	Uložit sem	Hier sichern
+Choose the shared folder	Vyberte sdílenou složku	Geteilten Ordner wählen
+Use This Folder	Použít tuto složku	Diesen Ordner verwenden
+Save the companion for Mac	Uložit doplněk pro Mac	Begleitprogramm für Mac sichern
+Save the backup archive in	Uložit archiv se zálohou do	Sicherungsarchiv sichern in
+Create Backup	Vytvořit zálohu	Sicherung erstellen
+Restore a copy into	Obnovit kopii do	Kopie wiederherstellen in
+Restore Here	Obnovit sem	Hier wiederherstellen
+Notes	Poznámky	Notizen

@@ -85,7 +85,7 @@ export function ImportPreview({ notes, folders, styles, unreadable }) {
       <div className="panel-head"><h3>Import Preview</h3><IconButton icon="close" label="Close" onClick={close} /></div>
       <p className="panel-note">Notes: {notes.length} · Folders: {folders.length}. Nothing is added until you click Import.</p>
       <div className="modal-scroll"><div className="sheet">{notes.map(({ doc, exists }) => <label key={doc.id} className="option"><input type="checkbox" checked={chosen.has(doc.id)} onChange={() => toggle(doc.id)} /><div><b>{doc.title || "Untitled"}</b></div>{exists && <span className="double"><Icon name="copy" size={12} /> Same title exists</span>}</label>)}</div></div>
-      {doubles.length > 0 && <label className="check-label"><input type="checkbox" checked={!doubles.some((id) => chosen.has(id))} onChange={skip} /> Skip {doubles.length} note{doubles.length === 1 ? "" : "s"} whose title already exists in this Space</label>}
+      {doubles.length > 0 && <label className="check-label"><input type="checkbox" checked={!doubles.some((id) => chosen.has(id))} onChange={skip} /> {`Skip ${doubles.length} note${doubles.length === 1 ? "" : "s"} whose title already exists in this Space`}</label>}
       {unreadable > 0 && <p className="fact warn"><Icon name="warning" size={14} /><span>{unreadable} note{unreadable === 1 ? "" : "s"} could not be read and will be left out.</span></p>}
       <div className="buttons"><button type="button" className="button" onClick={close}>Cancel</button><button type="button" className="button primary" disabled={!picked.length} onClick={() => importNotes(picked, { folders, styles })}>Import {picked.length} Note{picked.length === 1 ? "" : "s"}</button></div>
     </Modal>

@@ -6,6 +6,7 @@ import { indexEntry } from "../../core/vaultindex.js";
 import { getState, setState } from "../store.js";
 import { confirm, toast } from "./feedback.js";
 import { activeEditor, flushAll, forgetDocs, setLibrary } from "./save.js";
+import { reasonOf } from "../i18n.js";
 
 const EVERY = 30_000, SOON = 1_500;
 const api = window.draft;
@@ -74,7 +75,7 @@ export function syncNow({ allowMassDeletion = false } = {}) {
       setSync({ error: null, stopped: false, at: Date.now(), waiting: result.waiting, devices: result.devices, missing: result.missing });
     } catch (e) {
       console.warn("Sync:", e.message);
-      setSync({ error: e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ""), stopped: false });
+      setSync({ error: reasonOf(e), stopped: false });
     } finally { running = null; setSync({ busy: false }); if (again) { again = false; setTimeout(syncNow, SOON); } }
   })();
   return running;

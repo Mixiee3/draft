@@ -26,6 +26,8 @@ import { StartupRecovery } from "./startup.jsx";
 import { greet } from "./actions/tour.js";
 import { tellAfterReload } from "./actions/recovery.js";
 import { VaultCheck } from "./views/settings-recovery.jsx";
+import { setDayLocale } from "../core/days.js";
+import { language, locale, reasonOf } from "./i18n.js";
 
 const api = window.draft;
 const FALLBACK_ACCENT = "#5b6cf0";
@@ -72,4 +74,6 @@ async function start() {
   render(<Root />, document.getElementById("app"));
   tellAfterReload();
 }
-start().catch((e) => { console.error(e); setState({ error: e.message }); render(<Root />, document.getElementById("app")); });
+document.documentElement.lang = language;
+setDayLocale(locale);
+start().catch((e) => { console.error(e); setState({ error: reasonOf(e) }); render(<Root />, document.getElementById("app")); });
