@@ -27,7 +27,7 @@ const misspelled = async (word) => {
 
 test("a misspelled word is corrected from the menu; Czech and English are both known", async () => {
   await newDoc("Words");
-  await app.type("Hello wrold and dobrý den and Zzyzx here ");
+  await app.type("Hello wrold and dobrý den and qwrtzk here ");
   await saved();
   const menu = await misspelled("wrold");
   assert.match(menu, /world/);
@@ -40,10 +40,10 @@ test("a misspelled word is corrected from the menu; Czech and English are both k
   await app.press("Escape");
 });
 test("an added word is right from then on, and Off marks nothing", async () => {
-  assert.match(await misspelled("Zzyzx"), /Add to Dictionary/);
+  assert.match(await misspelled("qwrtzk"), /Add to Dictionary/);
   await app.click(".menu button", "Add to Dictionary");
-  await app.click(".ProseMirror p"); await app.press("End"); await app.type("Zzyzx mistke ");
-  assert.doesNotMatch(await rightClick("Zzyzx"), /Dictionary/);
+  await app.click(".ProseMirror p"); await app.press("End"); await app.type("qwrtzk mistke ");
+  assert.doesNotMatch(await rightClick("qwrtzk"), /Dictionary/);
   await app.press("Escape");
   assert.match(await misspelled("mistke"), /mistake/);
   await app.press("Escape");
