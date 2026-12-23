@@ -68,9 +68,9 @@ test("removing keeps the notes, and nothing happens while Draft is open", async 
   await install({ source: packed("e1", "1.0.0"), where });
   mkdirSync(where.vault, { recursive: true }); writeFileSync(note, "{}");
   const program = path.join(where.target, "draft");
-  rmSync(program); copyFileSync("/usr/bin/sleep", program); chmodSync(program, 0o755);
+  rmSync(program); copyFileSync(process.execPath, program); chmodSync(program, 0o755);
   // Started by another process that ends at once, so it is not a child of this one.
-  const pid = await new Promise((ok) => { let out = ""; const sh = spawn("sh", ["-c", `"${program}" 30 >/dev/null 2>&1 & echo $!`]); sh.stdout.on("data", (d) => { out += d; }); sh.on("close", () => ok(Number(out))); });
+  const pid = await new Promise((ok) => { let out = ""; const sh = spawn("sh", ["-c", `"${program}" -e "setTimeout(() => {}, 30000)" >/dev/null 2>&1 & echo $!`]); sh.stdout.on("data", (d) => { out += d; }); sh.on("close", () => ok(Number(out))); });
   try {
     assert.ok(isRunning(where));
     await assert.rejects(uninstall({ where }), /Draft is open/);
