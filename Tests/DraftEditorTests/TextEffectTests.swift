@@ -173,7 +173,8 @@ final class GradientRenderingTests: XCTestCase {
         let scale = CGFloat(a.pixelsWide) / c.textView.bounds.width
         let h1 = hues(a, run, scale: scale)
         XCTAssertGreaterThan(h1.count, 40, "the run is drawn in color")
-        let jumps = zip(h1, h1.dropFirst()).filter { min(abs($0 - $1), 1 - abs($0 - $1)) > 0.12 }.count
+        let steps = zip(h1, h1.dropFirst()).map { abs($0 - $1) }
+        let jumps = steps.filter { min($0, 1 - $0) > 0.12 }.count
         XCTAssertLessThanOrEqual(jumps, 2, "one gradient across the phrase, not one per letter (\(jumps) jumps)")
         XCTAssertGreaterThan((h1.max() ?? 0) - (h1.min() ?? 0), 0.3, "several colors across the run")
         Thread.sleep(forTimeInterval: 0.6)
