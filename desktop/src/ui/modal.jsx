@@ -12,7 +12,7 @@ export function Modal({ children, close, className, label }) {
   const keys = (e) => {
     if (e.key === "Escape") { e.stopPropagation(); close(); return; }
     if (e.key !== "Tab") return;
-    const all = [...ref.current.querySelectorAll("button:not(:disabled),input,select,[tabindex='0']")];
+    const all = [...ref.current.querySelectorAll("button:not(:disabled),input,select,textarea,[tabindex='0']")];
     const edge = e.shiftKey ? all[0] : all.at(-1);
     if (document.activeElement === edge || document.activeElement === ref.current) { e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0])?.focus(); }
   };

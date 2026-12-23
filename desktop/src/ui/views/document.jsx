@@ -83,7 +83,7 @@ function TopBar({ id }) {
       <Breadcrumb id={id} />
       <span className="spacer" />
       <div className="pill"><button type="button" aria-pressed={panel === "share"} className={cx("text", panel === "share" && "on")} onClick={toggle("share")}><Icon name="share" size={15} /> Share</button></div>
-      <div className="pill">{button("format", "type", "Format")}{button("style", "brush", "Style (Ctrl+Shift+S)")}{button("info", "info", "Info")}</div>
+      <div className="pill" data-tour="style">{button("format", "type", "Format")}{button("style", "brush", "Style (Ctrl+Shift+S)")}{button("info", "info", "Info")}</div>
     </header>
   );
 }

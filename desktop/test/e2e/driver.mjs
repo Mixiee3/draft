@@ -10,7 +10,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const MODIFIER = { alt: 1, ctrl: 2, shift: 8 };
 // Windows stops drawing a window that another one covers, and the tests open several at once.
 const ALWAYS_DRAW = ["--disable-features=CalculateNativeWinOcclusion", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
-const VK = { Enter: 13, Tab: 9, Escape: 27, Backspace: 8, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, End: 35, Home: 36 };
+const VK = { Enter: 13, Tab: 9, Escape: 27, Backspace: 8, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, End: 35, Home: 36, F1: 112, F3: 114, F10: 121 };
 const CODE = { "[": "BracketLeft", "]": "BracketRight", "\\": "Backslash", ",": "Comma" };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -79,7 +79,10 @@ export async function launch({ dir = mkdtempSync(path.join(os.tmpdir(), "draft-e
   const pointer = (type_, x, y, more = {}) => page.send("Input.dispatchMouseEvent", { type: type_, x, y, button: "left", clickCount: 1, ...more });
   /** Clicks the first element that matches `selector` and starts with `text`. */
   const click = async (selector, text = "", more = {}) => {
-    const spot = await until(`${selector} ${text}`, () => page.run(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(selector)})].find((x) => x.textContent.trim().startsWith(${JSON.stringify(text)})); if (!e) return null; e.scrollIntoViewIfNeeded(); const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()`), 5000);
+    const find = () => page.run(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(selector)})].find((x) => x.textContent.trim().startsWith(${JSON.stringify(text)})); if (!e) return null; e.scrollIntoViewIfNeeded(); const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()`);
+    // Something that still slides into place would be missed.
+    let last = null;
+    const spot = await until(`${selector} ${text}`, async () => { const now = await find(), still = now && last && now.every((v, i) => v === last[i]); last = now; return still ? now : null; }, 5000);
     await pointer("mouseMoved", ...spot, { button: "none" });
     for (let clickCount = 1; clickCount <= (more.clickCount ?? 1); clickCount++) for (const t of ["mousePressed", "mouseReleased"]) await pointer(t, ...spot, { ...more, clickCount });
     await sleep(120);

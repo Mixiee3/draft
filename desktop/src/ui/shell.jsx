@@ -23,6 +23,9 @@ import { CalendarScreen, TagScreen, TasksScreen } from "./views/planner.jsx";
 import { AssistantPanel } from "./assistant.jsx";
 import { toggleAssistant } from "./actions/assistant.js";
 import { Overlays } from "./overlays.jsx";
+import { CrashCard } from "./startup.jsx";
+import { TourLayer } from "./tour.jsx";
+import { openAppMenu } from "./actions/appmenu.js";
 
 const VIEW_NAMES = { all: "All Docs", unsorted: "Unsorted", starred: "Starred", trash: "Recently Deleted", settings: "Settings", tasks: "Tasks", calendar: "Calendar", shared: "Shared with Me" };
 const VIEW_ICONS = { all: "home", unsorted: "inbox", starred: "star", trash: "trash", settings: "settings", tasks: "tasks", calendar: "calendar", folder: "folder", tag: "hash", doc: "doc", collection: "collection" };
@@ -75,10 +78,11 @@ function TabStrip({ hidden }) {
       {hidden && <><WindowControls /><IconButton icon="sidebar" label="Show sidebar (Ctrl+\)" onClick={toggleRail} /></>}
       <div className="tabs" role="tablist">
         {lib.tabs.map((t, i) => <Tab key={t.id} tab={t} home={i === 0} active={t.id === lib.activeTabId} title={viewTitle(lib, t.view)} />)}
-        <IconButton icon="plus" label="New document (Ctrl+N)" onClick={() => createDoc()} />
+        <IconButton icon="plus" label="New document (Ctrl+N)" data-tour="new-note" onClick={() => createDoc()} />
       </div>
       <div className="drag" onDblClick={() => window.draft.windowAction("maximize")} />
-      <IconButton icon="effects" label="Assistant (Ctrl+J)" active={assistant} aria-pressed={assistant} onClick={toggleAssistant} />
+      <IconButton icon="menu" label="Menu (F10)" data-app-menu="" onClick={(e) => openAppMenu(e.currentTarget)} />
+      <IconButton icon="effects" label="Assistant (Ctrl+J)" data-tour="assistant" active={assistant} aria-pressed={assistant} onClick={toggleAssistant} />
     </div>
   );
 }
@@ -119,10 +123,12 @@ export function App() {
       <main className="main">
         <TabStrip hidden={hidden} />
         {readOnly && <div className="banner" role="status"><Icon name="info" size={14} /> {readOnly}</div>}
+        <CrashCard />
         <section className="screen"><Screen view={view} /></section>
       </main>
       <AssistantPanel />
       <Overlays />
+      <TourLayer />
     </div>
   );
 }

@@ -1,15 +1,13 @@
-// Vault Check, repairs, backup archives and the update check, as calls the page may make.
-import { app, dialog, net } from "electron";
+// Vault Check, repairs and backup archives, as calls the page may make.
+import { app, dialog, shell } from "electron";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { createArchive, restoreArchive } from "../src/core/archive.js";
-import { newerRelease } from "../src/core/updates.js";
+import { assetList, backupHealth, cleanupCandidates, listBackups, planRestore, previewBackup, trashPaths } from "../src/core/backups.js";
+import { rollbackPlan, validateMigration } from "../src/core/migrationcheck.js";
 import { checkVault, journals } from "../src/core/vaultcheck.js";
-import { applyRepair, planRepair, undoRepair } from "../src/core/vaultrepair.js";
+import { applyRepair, planLibraryRebuild, planRepair, undoRepair } from "../src/core/vaultrepair.js";
 import { SyncSetup } from "../src/core/sync/setup.js";
-
-const RELEASES = process.env.DRAFT_RELEASES_URL || "https://api.github.com/repos/Mixiee3/draft/releases?per_page=50";
-const UPDATE_MS = 15_000;
 
 const isInside = (dir, folder) => `${path.resolve(folder)}${path.sep}`.startsWith(`${path.resolve(dir)}${path.sep}`);
 
@@ -18,19 +16,53 @@ async function chooseFolder(window, title, buttonLabel) {
   return canceled || !folder ? null : folder;
 }
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const shown = ({ steps, skipped, files }) => ({ steps, skipped, files: Object.keys(files) });
+const names = (v) => { if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) throw new Error("Invalid argument"); return v; };
+const ROLLED_BACK = "This vault was rolled back to an older format. Draft opened it read-only so it isn't updated again until you relaunch.";
+
+/** Settings › Recovery › Attachments, Backups and Migration. */
+function backupCalls({ vault }) {
+  const find = async (dir, wanted) => { const item = (await listBackups(dir)).find((i) => i.path === wanted); if (!item) throw new Error("That backup is gone."); return item; };
+  return {
+    assets: () => vault.exclusive(assetList),
+    backups: () => vault.exclusive(async (dir) => { const items = await listBackups(dir); return { items, health: await backupHealth(dir, items), old: cleanupCandidates(items).map((i) => i.path) }; }),
+    previewBackup: (wanted) => vault.exclusive(async (dir) => previewBackup(dir, await find(dir, wanted))),
+    showBackup: async (wanted) => { const item = await vault.exclusive((dir) => find(dir, wanted)); shell.showItemInFolder(path.join(vault.dir, ...item.path.split("/"))); },
+    /** Moves backups to the system's trash, from where the person can take them back. */
+    trashBackups: (chosen) => vault.exclusive(async (dir) => { const files = trashPaths(dir, await listBackups(dir), names(chosen)); for (const f of files) await shell.trashItem(f); return files.length; }),
+    /** Puts a copy from before an update, or moved attachments, back. Returns the new backup's name for Undo. */
+    restoreBackup: async (wanted) => {
+      const done = await vault.exclusive(async (dir) => { const item = await find(dir, wanted); return applyRepair(dir, await planRestore(dir, item), { kind: "restore", summary: `Restore from ${path.posix.basename(item.path)}` }); });
+      if (done) vault.reopen();
+      return done;
+    },
+    validateMigration: () => vault.exclusive(validateMigration),
+    previewRollback: () => vault.exclusive(async (dir) => shown(await rollbackPlan(dir))),
+    rollBack: async () => {
+      const done = await vault.exclusive(async (dir) => applyRepair(dir, await rollbackPlan(dir), { kind: "rollback", summary: "Roll back the last migration" }));
+      vault.reopen();
+      vault.openReadOnly(ROLLED_BACK);
+      return done;
+    },
+  };
+}
+
 export function recoveryCalls({ vault, window, version, syncDir }) {
   const setup = new SyncSetup({ dir: syncDir, vault });
   const synced = async () => !!(await setup.config());
+  const planFor = async (dir, ids, on) => planRepair(dir, (await checkVault(dir, { synced: on })).issues.filter((i) => ids.includes(i.id)), { synced: on });
+  const rebuild = async (use) => { const on = await synced(); return vault.exclusive(async (dir) => use(dir, await planLibraryRebuild(dir, { synced: on }))); };
   return {
+    ...backupCalls({ vault }),
+    previewRepair: async (ids) => { const on = await synced(); return shown(await vault.exclusive((dir) => planFor(dir, names(ids), on))); },
+    previewRebuild: () => rebuild((_dir, plan) => shown(plan)),
+    rebuildLibrary: async () => { const done = await rebuild((dir, plan) => applyRepair(dir, plan, { summary: "Rebuild library.json from notes" })); if (done) vault.reopen(); return done; },
     checkVault: async () => { const on = await synced(); return vault.exclusive((dir) => checkVault(dir, { synced: on })); },
     /** Repairs the chosen problems; returns the backup's name, or null when there was nothing to change. */
     repairVault: async (ids) => {
-      if (!Array.isArray(ids)) throw new Error("Invalid argument");
       const on = await synced();
-      const done = await vault.exclusive(async (dir) => {
-        const issues = (await checkVault(dir, { synced: on })).issues.filter((i) => ids.includes(i.id));
-        return applyRepair(dir, await planRepair(dir, issues, { synced: on }), { summary: `Repair of ${issues.length} problem${issues.length === 1 ? "" : "s"}` });
-      });
+      const done = await vault.exclusive(async (dir) => { const plan = await planFor(dir, names(ids), on); return applyRepair(dir, plan, { summary: `Repair of ${plural(plan.steps.length, "problem")}` }); });
       if (done) vault.reopen();
       return done;
     },
@@ -49,13 +81,7 @@ export function recoveryCalls({ vault, window, version, syncDir }) {
       if (!folder) return null;
       if (isInside(vault.dir, folder)) throw new Error("Choose a folder outside the vault.");
       const { dir, check } = await restoreArchive(zip, folder);
-      return { dir, notes: check.notes, problems: check.issues.filter((i) => i.severity !== "info").length };
-    },
-    /** Asks GitHub which releases exist; sends nothing about this computer or its notes. */
-    checkUpdate: async () => {
-      const answer = await net.fetch(RELEASES, { headers: { Accept: "application/vnd.github+json", "User-Agent": "Draft" }, credentials: "omit", signal: AbortSignal.timeout(UPDATE_MS) });
-      if (!answer.ok) throw new Error(`GitHub answered ${answer.status}.`);
-      return newerRelease(await answer.json(), process.platform, version());
+      return { dir, notes: check.notes,  problems: check.issues.filter((i) => i.severity !== "info").length };
     },
   };
 }

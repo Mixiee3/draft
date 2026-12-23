@@ -30,10 +30,11 @@ const desktopEntry = ({ launcher }) => `[Desktop Entry]
 Type=Application
 Name=Draft
 Comment=Local-first notes
-Exec=${quoted(launcher)}
+Exec=${quoted(launcher)} %u
 Icon=draft
 Terminal=false
 Categories=Office;TextEditor;
+MimeType=x-scheme-handler/draft;
 StartupWMClass=draft
 Actions=uninstall;
 

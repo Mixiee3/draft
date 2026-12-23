@@ -128,6 +128,7 @@ const writeDirty = oneAtATime(async () => {
     try {
       const copy = await api.saveDoc(doc);
       if (copy) toast(`Another program changed “${doc.title || "Untitled"}”. Its version is kept in the vault's backups folder.`);
+      setState({ lastSaveAt: nowMs() });
       if (!dirty.has(id)) setSave(id, "saved");
     } catch (e) {
       console.error(`Could not save ${id}:`, e);

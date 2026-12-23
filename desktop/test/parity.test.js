@@ -29,11 +29,30 @@ test("reminders come at the task's time, or at the chosen hour, once", () => {
 test("only a newer release for this system counts", () => {
   const page = "https://github.com/Mixiee3/draft/releases/tag/", r = (tag_name, extra) => ({ tag_name, html_url: page + tag_name, ...extra });
   const list = [r("v9.0.0"), r("windows-v0.3.0"), r("linux-v0.2.0"), r("linux-v0.10.0"), r("linux-v0.9.0"), r("linux-v2.0.0", { draft: true }), { ...r("linux-v3.0.0"), html_url: "https://evil.example/" }, r("linux-vnext"), null];
-  assert.deepEqual(newerRelease(list, "linux", "0.1.0"), { version: "0.10.0", url: `${page}linux-v0.10.0` });
+  const found = newerRelease(list, "linux", "0.1.0");
+  assert.deepEqual([found.version, found.url], ["0.10.0", `${page}linux-v0.10.0`]);
   assert.equal(newerRelease(list, "win32", "0.1.0").version, "0.3.0");
   assert.equal(newerRelease(list, "linux", "0.10.0"), null);
   assert.equal(newerRelease({ message: "rate limited" }, "linux", "0.1.0"), null);
   assert.equal(newerRelease(list, "darwin", "0.1.0"), null);
+});
+
+test("beta versions count on the beta channel alone, and a skipped version stays quiet", () => {
+  const page = "https://github.com/Mixiee3/draft/releases/tag/", r = (tag_name) => ({ tag_name, html_url: page + tag_name });
+  const list = [r("linux-v0.3.0"), r("linux-v0.4.0-beta.2"), r("linux-v0.4.0-beta.10")];
+  assert.equal(newerRelease(list, "linux", "0.2.0").version, "0.3.0");
+  assert.equal(newerRelease(list, "linux", "0.2.0", { channel: "beta" }).version, "0.4.0-beta.10");
+  assert.equal(newerRelease([...list, r("linux-v0.4.0")], "linux", "0.4.0-beta.10").version, "0.4.0");
+  assert.equal(newerRelease(list, "linux", "0.2.0", { skipped: "0.3.0" }), null);
+});
+
+test("an update is only installable with a file from this repository and its checksum", () => {
+  const files = "https://github.com/Mixiee3/draft/releases/download/linux-v0.3.0/", digest = `sha256:${"a".repeat(64)}`;
+  const asset = { name: "Draft-Installer-0.3.0.AppImage", size: 5, digest, browser_download_url: `${files}Draft-Installer-0.3.0.AppImage` };
+  const find = (assets) => newerRelease([{ tag_name: "linux-v0.3.0", html_url: "https://github.com/Mixiee3/draft/releases/tag/linux-v0.3.0", published_at: "2026-12-01T10:00:00Z", body: "## New\n- One\n* Two **bold**\n\nText", assets }], "linux", "0.1.0");
+  assert.deepEqual(find([{ name: "SHA256SUMS" }, asset]).file, { name: asset.name, size: 5, sha256: "a".repeat(64), url: asset.browser_download_url });
+  assert.deepEqual([find([asset]).notes, find([asset]).date], [["One", "Two bold"], "2026-12-01"]);
+  for (const bad of [{ digest: null }, { browser_download_url: "https://evil.example/x.AppImage" }, { name: "../x.AppImage" }, { name: "Draft-Setup-0.3.0.exe" }]) assert.equal(find([{ ...asset, ...bad }]).file, null);
 });
 
 const DOC = { schemaVersion: 1, createdAt: 1, updatedAt: 1, appearance: {} };

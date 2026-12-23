@@ -12,6 +12,7 @@ const sameView = (a, b) => ["kind", "docId", "folderId", "tag", "section"].every
 
 export const activeTab = (lib) => lib.tabs.find((t) => t.id === lib.activeTabId) ?? lib.tabs[0];
 export const activeView = (lib) => activeTab(lib).view;
+export const canGoBack = () => trailOf(getState().library.activeTabId).back.length > 0 || getState().library.activeTabId !== getState().library.tabs[0].id;
 export const canGoForward = () => trailOf(getState().library.activeTabId).forward.length > 0;
 
 const CLOSED = { panel: null, menu: null, overlay: null, railOpen: false, search: "", suggest: null, linkEditor: false };
@@ -51,6 +52,13 @@ export function openDoc(id, blockId = null, options = {}) {
   }
   openView(docView(id), options);
   if (blockId && !options.background) setState({ focusBlock: { docId: id, blockId, at: nowMs() } });
+}
+/** Shows another document in the tab of the one on screen; Back returns to it. */
+export function openDocHere(id) {
+  const lib = getState().library, tab = activeTab(lib), view = docView(id);
+  if (tab.view.kind !== "doc" || lib.tabs.some((t) => sameView(t.view, view))) { openDoc(id); return; }
+  trails.set(tab.id, { back: [...trailOf(tab.id).back, tab.view], forward: [] });
+  go((l) => ({ ...l, tabs: l.tabs.map((t) => (t.id === tab.id ? { id: t.id, view } : t)) }));
 }
 /** Ctrl+click and middle click open behind the current tab. */
 export const openDocFrom = (event, id, blockId = null) => openDoc(id, blockId, { background: !!event && (event.ctrlKey || event.metaKey || event.button === 1) });

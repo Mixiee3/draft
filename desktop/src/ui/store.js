@@ -2,11 +2,12 @@
 import { useLayoutEffect, useState } from "preact/hooks";
 
 let state = {
-  ready: false, error: null, readOnly: null, vaultDir: "", platform: "linux", version: "", dark: false, window: { maximized: false, focused: true, fullScreen: false },
+  ready: false, error: null, startup: null, crash: null, safeMode: false, readOnly: null, vaultDir: "", platform: "linux", version: "", dark: false, window: { maximized: false, focused: true, fullScreen: false },
   library: null, index: { version: 2, rules: "", entries: {} }, docs: {}, save: {},
   search: "", searchRegex: false, panel: null, railPane: "toc", railOpen: false, menu: null, dialog: null, overlay: null, toast: null, focusBlock: null, focusMode: false,
   editorTick: 0, suggest: null, linkEditor: false, sync: { on: false }, agents: { waiting: 0, undo: null }, settingsPane: "appearance", spelling: null,
   assistant: { open: false, info: null, chat: null, streaming: null, scope: "document", draft: "", notice: null, problem: null }, tasksBucket: "today",
+  recoveryTab: "check", checkNow: false, tour: null, lastSaveAt: null, update: { phase: null, found: null, progress: 0, problem: null, checkedAt: null },
 };
 const listeners = new Set();
 

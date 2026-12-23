@@ -46,9 +46,11 @@ export async function writeAtomic(file, data) {
 export class Vault {
   #queue = Promise.resolve();
   #known = new Map(); // file → digest of what this app last read or wrote
-  readOnlyReason = null;
+  #locked;
+  readOnlyReason;
 
-  constructor(dir) { this.dir = path.resolve(dir); }
+  /** `locked` is a reason to write nothing at all, for as long as Draft runs. */
+  constructor(dir, { locked = null } = {}) { this.dir = path.resolve(dir); this.#locked = locked; this.readOnlyReason = locked; }
 
   docPath(id) {
     if (!DOC_ID.test(id)) throw new Error("Invalid document id");
@@ -75,11 +77,14 @@ export class Vault {
   /** Runs `work` on the files while nothing else is read or written. */
   exclusive(work) { return this.#run(() => work(this.dir)); }
   /** Forgets what was read before: the files were changed on purpose and the page loads them anew. */
-  reopen() { this.readOnlyReason = null; this.#known.clear(); }
+  reopen() { this.readOnlyReason = this.#locked; this.#known.clear(); }
+  /** From here on notes are only shown; repairs a person confirms still work. */
+  openReadOnly(reason) { this.readOnlyReason = this.#locked ?? reason; }
 
   #assertWritable() { if (this.readOnlyReason) throw new Error(this.readOnlyReason); }
 
   async prepare() {
+    if (this.readOnlyReason) return;
     await fs.mkdir(path.join(this.dir, "docs"), { recursive: true });
     await fs.mkdir(path.join(this.dir, "assets"), { recursive: true });
   }
@@ -118,13 +123,13 @@ export class Vault {
       let result;
       try { result = migrateLibrary(text); } catch (e) {
         if (e instanceof NewerSchemaError) this.readOnlyReason = e.message;
-        else {
+        else if (!this.readOnlyReason) {
           await this.#backup("library.unreadable.json", data);
           this.readOnlyReason = `library.json could not be read (${e.message}). A copy was saved in backups/.`;
         }
         throw e;
       }
-      if (result.migrated) await this.#commitLibraryMigration(text, result);
+      if (result.migrated && !this.readOnlyReason) await this.#commitLibraryMigration(text, result);
       return result.library;
     });
   }

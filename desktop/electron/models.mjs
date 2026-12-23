@@ -1,4 +1,4 @@
-// The Assistant's model files, kept outside the vault. A download is checked against its published checksum before it is used.
+// Downloaded files kept outside the vault: the Assistant's models and updates. A download is checked against its published checksum before it is used.
 import { createHash } from "node:crypto";
 import { createWriteStream, statSync } from "node:fs";
 import { mkdir, rm, statfs } from "node:fs/promises";
@@ -17,7 +17,7 @@ export class ModelStore {
   remove(model) { return rm(this.path(model), { force: true }); }
   cancel() { this.#abort?.abort(); }
 
-  /** A plain request for the pinned file; it carries nothing about the notes. Returns false when cancelled. */
+  /** A plain request for the published file; it carries nothing about the notes. Returns false when cancelled. */
   async download(model, onProgress) {
     if (this.#abort) throw new Error("A download is already running.");
     const abort = this.#abort = new AbortController(), partial = `${this.path(model)}.partial`;
@@ -25,9 +25,9 @@ export class ModelStore {
     try {
       await mkdir(this.dir, { recursive: true });
       const disk = await statfs(this.dir);
-      if (disk.bavail * disk.bsize < model.bytes + SPARE) throw new Error(`Not enough free disk space: the model needs ${(model.bytes / GB).toFixed(1)} GB.`);
+      if (disk.bavail * disk.bsize < model.bytes + SPARE) throw new Error(`Not enough free disk space: the download needs ${(model.bytes / GB).toFixed(1)} GB.`);
       const response = await fetch(model.url, { signal: abort.signal });
-      if (!response.ok) throw new Error(`The model host answered with HTTP ${response.status}. Try again later.`);
+      if (!response.ok) throw new Error(`The download server answered with HTTP ${response.status}. Try again later.`);
       const hash = createHash("sha256");
       let size = 0;
       const count = new Transform({ transform: (chunk, _encoding, next) => {

@@ -15,26 +15,30 @@ import { watchAssistant } from "./actions/assistant.js";
 import { applySpelling, showTextMenu } from "./actions/spelling.js";
 import { watchReminders } from "./actions/reminders.js";
 import { watchSync } from "./actions/sync.js";
-import { activeView } from "./actions/tabs.js";
+import { activeView, openDoc } from "./actions/tabs.js";
+import { watchUpdates } from "./actions/updates.js";
 import { getState, setState, useStore } from "./store.js";
 import { handleShortcut } from "./shortcuts.js";
 import { applyTheme } from "./theme.js";
 import { Overlays } from "./overlays.jsx";
 import { App, WindowControls } from "./shell.jsx";
-import { tellAfterReload, VaultCheck } from "./views/settings-recovery.jsx";
+import { StartupRecovery } from "./startup.jsx";
+import { greet } from "./actions/tour.js";
+import { tellAfterReload } from "./actions/recovery.js";
+import { VaultCheck } from "./views/settings-recovery.jsx";
 
 const api = window.draft;
 const FALLBACK_ACCENT = "#5b6cf0";
 
-function StartError({ message, dir }) {
-  return <div className="window no-rail"><div className="main"><div className="tabstrip"><WindowControls /><div className="drag" /></div><div className="start-error"><h1>Draft could not open your vault</h1><p>{message}</p><p>Folder: {dir}. Nothing was changed. Earlier copies are in its “backups” folder.</p><button type="button" className="button" onClick={() => attempt("Could not open the folder", api.revealVault)}>Show Vault Folder</button><VaultCheck /></div><Overlays /></div></div>;
-}
+const Bare = ({ children }) => <div className="window no-rail"><div className="main"><div className="tabstrip"><WindowControls /><div className="drag" /></div><div className="bare">{children}</div><Overlays /></div></div>;
+const StartError = ({ message, dir }) => <Bare><div className="start-error"><h1>Draft could not open your vault</h1><p>{message}</p><p>Folder: {dir}. Nothing was changed. Earlier copies are in its “backups” folder.</p><button type="button" className="button" onClick={() => attempt("Could not open the folder", api.revealVault)}>Show Vault Folder</button><VaultCheck /></div></Bare>;
 
 function Root() {
-  const error = useStore((s) => s.error), dir = useStore((s) => s.vaultDir), dark = useStore((s) => s.dark);
+  const error = useStore((s) => s.error), startup = useStore((s) => s.startup), dir = useStore((s) => s.vaultDir), dark = useStore((s) => s.dark);
   const accent = useStore((s) => s.library?.settings.accent ?? FALLBACK_ACCENT), theme = useStore((s) => s.library?.settings.theme ?? "system");
   useLayoutEffect(() => applyTheme({ dark, accent }), [dark, accent]);
   useLayoutEffect(() => { attempt("Theme", () => api.setTheme(theme)).then((next) => { if (next != null) setState({ dark: next }); }); }, [theme]);
+  if (startup) return <Bare><StartupRecovery issues={startup} /></Bare>;
   return error ? <StartError message={error} dir={dir} /> : <App />;
 }
 
@@ -43,7 +47,7 @@ async function start() {
   api.on("system-dark", (dark) => setState({ dark }));
   api.on("text-menu", showTextMenu);
   api.on("flush", async () => { const ok = getState().library ? await flushAll().catch((e) => { console.error(e); return false; }) : true; api.flushed(ok); });
-  const { error, library, ...info } = await api.boot();
+  const { error, library, link, quietStart, ...info } = await api.boot();
   setState({ ...info, error: error ?? null, library: library ?? null, ready: true, width: innerWidth });
   if (library) {
     const view = activeView(library);
@@ -55,7 +59,11 @@ async function start() {
     watchAssistant();
     applySpelling();
     watchReminders();
-    if (info.isNew) setState({ overlay: { kind: "welcome" } });
+    watchUpdates();
+    const follow = ({ doc, block }) => openDoc(doc, block);
+    api.on("open-link", follow);
+    if (link) follow(link);
+    greet({ quietStart, readOnly: info.readOnly });
   }
   addEventListener("resize", () => setState({ width: innerWidth }));
   // A file dropped outside the page must not replace the app.

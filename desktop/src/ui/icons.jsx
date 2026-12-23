@@ -4,7 +4,7 @@ import {
   ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, ChevronUp, CirclePlus, CircleCheck, Clock, Code, Copy, CornerUpLeft, CornerUpRight, Download, Ellipsis, Eraser, ExternalLink, FileDown, FilePlus, FileSearch, FileText, Folder,
   FolderOpen, FolderPlus, GalleryVertical, Globe, GripVertical, Hash, HardDrive, Heading1, Heading2, Heading3, Highlighter, History, House, Image, Inbox, Info, Italic, LayoutGrid, Layers, Lightbulb, Link, List, ListChecks, ListCollapse,
   ListIndentDecrease, ListIndentIncrease, ListOrdered, ListTree, Minus, Paintbrush, Palette, PanelLeft, Paperclip, Pencil, Pilcrow, Plus, Presentation, Printer, Quote, Redo2, RotateCcw, Scissors, Search, Settings, Share, SlidersHorizontal,
-  Sparkles, SquareStack, Star, StarOff, Strikethrough, Sun, Table, Tag, TextCursorInput, Trash2, Type, Underline, Undo2, Ungroup, Group, Upload, Waves, X, Grid3x3, Table2, Columns3, LayoutTemplate, ListFilter, Circle, Square, SquareCheck, CircleMinus, Pen, Bot, RefreshCw, SendHorizontal, CircleStop, Package, SeparatorHorizontal, ALargeSmall, Replace, Shuffle,
+  Sparkles, SquareStack, Star, StarOff, Strikethrough, Sun, Table, Tag, TextCursorInput, Trash2, Type, Underline, Undo2, Ungroup, Group, Upload, Waves, X, Grid3x3, Table2, Columns3, LayoutTemplate, ListFilter, Circle, Square, SquareCheck, CircleMinus, Pen, Bot, RefreshCw, SendHorizontal, CircleStop, Package, SeparatorHorizontal, ALargeSmall, Replace, Shuffle, TriangleAlert, CircleQuestionMark, Menu, Keyboard, KeyRound, Bell, Mic, Lock, Wrench, WifiOff, Volume2, PictureInPicture2, Crop, Users,
 } from "lucide-preact";
 
 const ICONS = {
@@ -18,6 +18,7 @@ const ICONS = {
   collection: Table2, board: Columns3, template: LayoutTemplate, filter: ListFilter, circle: Circle, square: Square, squareCheck: SquareCheck, minusCircle: CircleMinus, pen: Pen, bot: Bot, sync: RefreshCw, send: SendHorizontal, stop: CircleStop, package: Package,
   indent: ListIndentIncrease, outdent: ListIndentDecrease, top: ArrowUpToLine, bottom: ArrowDownToLine, group: Group, ungroup: Ungroup, undo: Undo2, redo: Redo2, alignLeft: AlignLeft, alignCenter: AlignCenter, alignRight: AlignRight,
   alignJustify: AlignJustify, eraser: Eraser, wave: Waves, tape: Scissors, grip: GripVertical, circlePlus: CirclePlus, external: ExternalLink, cover: GalleryVertical, cursor: TextCursorInput, replace: Replace, shuffle: Shuffle,
+  warning: TriangleAlert, help: CircleQuestionMark, menu: Menu, keyboard: Keyboard, key: KeyRound, bell: Bell, mic: Mic, lock: Lock, wrench: Wrench, offline: WifiOff, speaker: Volume2, window: PictureInPicture2, crop: Crop, shared: Users,
 };
 
 export function Icon({ name, size = 16, stroke = 1.75, ...rest }) {

@@ -1,42 +1,35 @@
-// The first launch: a few choices, all of them optional and also in Settings.
-import { useEffect } from "preact/hooks";
-import * as A from "./actions/assistant.js";
-import { setSettings } from "./actions/save.js";
-import { openView } from "./actions/tabs.js";
-import { Progress, sizeOf } from "./assistant.jsx";
+// The first launch (Onboarding.swift): what Draft is, then writing, the tour or one of the settings.
+import { attempt } from "./actions/feedback.js";
+import { chooseImport } from "./actions/import.js";
+import { finish, startTour } from "./actions/tour.js";
+import { Icon } from "./icons.jsx";
 import { Modal } from "./modal.jsx";
-import { setState, useSettings, useStore } from "./store.js";
-import { Segmented } from "./widgets.jsx";
+import { showSettings } from "./views/settings-parts.jsx";
 
-const THEMES = [{ id: "system", label: "System" }, { id: "light", label: "Light" }, { id: "dark", label: "Dark" }];
-const close = () => setState({ overlay: null });
-const openSync = () => { setState({ overlay: null, settingsPane: "sync" }); openView({ kind: "settings" }); };
-const Choice = ({ title, text, children }) => <div className="option"><div><b>{title}</b><p>{text}</p></div>{children}</div>;
+const POINTS = [
+  ["folder", "Plain files you own", "Every note is a file in a folder you can open. No account, no cloud, nothing to sign in to."],
+  ["layers", "Spaces for each part of life", "Keep work, study and home apart. Each Space has its own notes, tags and tabs."],
+  ["type", "Write first, format later", "Just type. Select text for formatting, or type / to add a heading, list, table and more."],
+  ["effects", "An optional private Assistant", "Download a 1.6 GB model later if you like. It runs on this computer, works offline, and never sends your notes anywhere."],
+  ["offline", "Offline unless you choose", "Update checks, image search, link previews and the OpenAI Assistant are off until you turn them on. Agents like Codex only propose changes you review."],
+];
+const then = (next) => async () => { await finish(); next(); };
+const LINKS = [["Import notes…", then(chooseImport)], ["Show me the folder", () => attempt("Could not open the folder", window.draft.revealVault)], ["Set Up Sync…", then(() => showSettings("sync"))], ["Set Up the Assistant…", then(() => showSettings("assistant"))], ["Privacy", then(() => showSettings("privacy"))]];
 
-function AssistantChoice() {
-  const { info, problem } = useStore((s) => s.assistant), model = A.chosenModel();
-  useEffect(() => { A.refreshInfo(); }, []);
-  if (!info?.engine) return null;
-  const ready = info.installed.includes(model.id);
-  return (
-    <Choice title="Assistant" text={problem ?? "Answers questions about your notes on this computer. It needs a one-time download, from Hugging Face."}>
-      {ready ? <span>Ready</span> : info.downloading !== null ? <Progress value={info.downloading} bytes={model.bytes} /> : <button type="button" className="button small" onClick={A.downloadModel}>Download · {sizeOf(model.bytes)}</button>}
-    </Choice>
-  );
-}
+/** Draft's own mark: a page on an indigo tile. */
+export const DraftMark = ({ size }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b8cff" /><stop offset="1" stop-color="#5b6cf0" /></linearGradient></defs><rect width="100" height="100" rx="28" fill="url(#mark)" /><rect x="28" y="21" width="44" height="58" rx="7" fill="#fff" />{[24, 30, 30, 30].map((w, i) => <rect key={i} x="35" y={31 + i * 9} width={w} height="4" rx="2" fill="#5b6cf0" opacity=".5" />)}</svg>
+);
 
 export function Welcome() {
-  const { theme } = useSettings(), dir = useStore((s) => s.vaultDir);
   return (
-    <Modal close={close} className="agent welcome" label="Welcome to Draft">
-      <div className="panel-head"><h3>Welcome to Draft</h3></div>
-      <p>Your notes are plain files in {dir}. Everything here can be changed later in Settings.</p>
-      <div className="sheet">
-        <Choice title="Theme" text="Light, dark, or like the rest of your system."><Segmented label="Theme" value={theme} options={THEMES} onChange={(id) => setSettings({ theme: id })} /></Choice>
-        <Choice title="Sync" text="Already use Draft on another computer? Keep both the same."><button type="button" className="button small" onClick={openSync}>Set Up Sync…</button></Choice>
-        <AssistantChoice />
-      </div>
-      <div className="buttons"><button type="button" className="button primary" data-first onClick={close}>Start Writing</button></div>
+    <Modal close={() => finish()} className="welcome" label="Welcome to Draft">
+      <DraftMark size={64} />
+      <h1>Welcome to Draft</h1><p className="lead">A quiet place to write. Your notes live on this computer.</p>
+      <ul>{POINTS.map(([icon, title, text]) => <li key={title}><span><Icon name={icon} size={16} /></span><div><b>{title}</b><p>{text}</p></div></li>)}</ul>
+      <button type="button" className="button primary wide" data-first onClick={() => finish({ write: true })}>Start Writing</button>
+      <button type="button" className="button wide" onClick={startTour}>Take the 1-minute Tour</button>
+      <nav>{LINKS.map(([label, run]) => <button key={label} type="button" className="link" onClick={run}>{label}</button>)}</nav>
     </Modal>
   );
 }

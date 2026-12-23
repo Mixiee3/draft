@@ -150,3 +150,14 @@ test("a changed byte in a zip is noticed", async () => {
   await zip.close();
 });
 const LOCAL_NAME_END = 31;
+
+test("a repair says beforehand what it does and what it leaves", async () => {
+  const v = await vaultWith(note("d_a", "A", para("b_1", "one")));
+  await writeFile(file(v, "docs/d_a.json"), "{ damaged");
+  await rm(path.join(v.dir, "history"), { recursive: true });
+  await writeFile(file(v, "docs/x.json.tmp"), "x");
+  const plan = await planRepair(v.dir, (await checkVault(v.dir)).issues);
+  assert.equal(plan.steps.length, 1);
+  assert.match(plan.steps[0], /x\.json\.tmp/);
+  assert.equal(plan.skipped.length, 1);
+});

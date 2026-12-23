@@ -4,7 +4,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { applyDerived, ensureBlockIds, walk } from "./blocks.js";
 import { encodeJSON, sameJSON } from "./json.js";
-import { migrateLibrary } from "./migrations.js";
+import { migrateLibrary, NewerSchemaError } from "./migrations.js";
 import { emptyLibrary, normalizeMeta } from "./model.js";
 import { writeAtomic } from "./vault.js";
 import { checkVault, journals, listDir, movedAssetDirs, newestVersion, readFileOrNull, readNote, readVault } from "./vaultcheck.js";
@@ -37,8 +37,8 @@ function parentsOf(notes) {
 const entryFor = (id, doc, library, parentDocId) => applyDerived(normalizeMeta(orEmpty({ createdAt: doc.createdAt, updatedAt: doc.updatedAt, spaceId: library.space.id, parentDocId }), id), doc, library.userStyles);
 
 /** Entries whose file can't be read stay; those without a file go, unless notes sync (then their file may still arrive). */
-async function rebuiltLibrary(v, synced) {
-  const base = (await newestLibraryBackup(v.dir)) ?? emptyLibrary(), parents = parentsOf(v.notes);
+export async function rebuiltLibrary(v, synced) {
+  const base = v.library ?? (await newestLibraryBackup(v.dir)) ?? emptyLibrary(), parents = parentsOf(v.notes);
   const readable = [...v.notes].filter(([, n]) => n.state === "ok");
   const docs = Object.fromEntries(readable.map(([id, { doc }]) => [id, base.docs[id] ? { ...applyDerived(base.docs[id], doc, base.userStyles), updatedAt: doc.updatedAt } : entryFor(id, doc, base, parents.get(id))]));
   const kept = Object.fromEntries(Object.entries(base.docs).filter(([id]) => synced || v.notes.has(id)));
@@ -72,21 +72,42 @@ const REPAIRS = {
 };
 const SAME = { docUnreadable: "docMalformed", docIdDuplicate: "docIdMismatch" };
 
-/** What repairing these problems would change. `files` maps a path to its new contents, or null to move it to the backup. */
+/** What repairing these problems would change. `files` maps a path to its new contents, or null to move it to the backup; `skipped` are left as they are. */
 export async function planRepair(dir, issues, { synced = false } = {}) {
-  const v = await readVault(dir), rollbacks = [], fixes = [];
-  if (issues.some((i) => i.kind === "libraryNewer")) return { files: {}, rollbacks, fixes }; // a newer Draft owns this vault
+  const v = await readVault(dir), rollbacks = [], fixes = [], steps = [], skipped = [];
+  if (issues.some((i) => i.kind === "libraryNewer")) return { files: {}, rollbacks, fixes, steps, skipped: issues.map((i) => i.title) }; // a newer Draft owns this vault
   let library = v.library, files = {};
   for (const i of [...issues].sort((a, b) => (b.kind === "libraryUnreadable") - (a.kind === "libraryUnreadable"))) {
     const repair = i.repair && REPAIRS[SAME[i.kind] ?? i.kind], change = repair && (await repair(v, i, library, synced));
-    if (!change) continue;
+    if (!change) { skipped.push(i.title); continue; }
     library = change.library ?? library;
     files = { ...files, ...change.files };
     if (change.rollback) rollbacks.push(change.rollback);
     fixes.push(i.id);
+    steps.push(`${i.title}: ${i.repair}`);
   }
   if (library && (!v.library || !sameJSON(library, v.library))) files = { ...files, "library.json": encodeJSON(library, { pretty: true }) };
-  return { files, rollbacks, fixes };
+  return { files, rollbacks, fixes, steps, skipped };
+}
+
+const STEPS_SHOWN = 60;
+/** Settings › Recovery › Rebuild: library.json made again from the note files, with every difference as a step. */
+export async function planLibraryRebuild(dir, { synced = false } = {}) {
+  const v = await readVault(dir), none = { files: {}, steps: [], skipped: [], rollbacks: [], fixes: [] };
+  if (v.libraryError instanceof NewerSchemaError) return none;
+  const next = await rebuiltLibrary(v, synced), old = v.library?.docs ?? {};
+  if (v.library && sameJSON(next, v.library)) return none;
+  const name = (m, id) => `“${m.title || id}”`, ids = Object.keys({ ...next.docs, ...old }).sort();
+  const lines = ids.flatMap((id) => {
+    const a = old[id], b = next.docs[id];
+    if (!a) return [`add ${name(b, id)}`];
+    if (!b) return [`leave out ${name(a, id)} (no readable file)`];
+    if (a.title !== b.title) return [`${name(a, id)} → ${name(b, id)} (title from the note)`];
+    return ["words", "excerpt", "blocks"].some((k) => a[k] !== b[k]) ? [`${name(b, id)}: counts and preview refreshed`] : [];
+  });
+  const shown = lines.length ? lines.slice(0, STEPS_SHOWN) : ["derived fields refreshed; no entries change"];
+  const more = lines.length > STEPS_SHOWN ? [`library.json: and ${lines.length - STEPS_SHOWN} more.`] : [];
+  return { ...none, files: { "library.json": encodeJSON(next, { pretty: true }) }, steps: [...shown.map((l) => `library.json: ${l}.`), ...more] };
 }
 
 /* ---------- Applying and undoing ---------- */
@@ -111,8 +132,8 @@ export async function undoRepair(dir, name) {
   await saveJournal(folder, { ...found.journal, state: "undone" });
 }
 
-async function backupFolder(dir, now) {
-  const base = path.join(dir, "backups", `repair-${stampOf(now)}`), taken = (f) => fs.stat(f).then(() => true, () => false);
+async function backupFolder(dir, kind, now) {
+  const base = path.join(dir, "backups", `${kind}-${stampOf(now)}`), taken = (f) => fs.stat(f).then(() => true, () => false);
   let folder = base;
   for (let i = 2; await taken(folder); i++) folder = `${base}-${i}`;
   return folder;
@@ -128,16 +149,16 @@ async function verify(dir, { files, fixes }) {
 }
 
 /** Carries out a plan; returns the name of its backup folder. When anything goes wrong every file is put back. */
-export async function applyRepair(dir, plan, { summary, now = Date.now() }) {
+export async function applyRepair(dir, plan, { summary, kind = "repair", now = Date.now() }) {
   for (const name of plan.rollbacks) await undoRepair(dir, name);
   const names = Object.keys(plan.files).sort();
   if (!names.length) return plan.rollbacks[0] ?? null;
-  const folder = await backupFolder(dir, now), touched = [], created = [];
+  const folder = await backupFolder(dir, kind, now), touched = [], created = [];
   for (const rel of names) {
     const data = await readFileOrNull(inside(dir, rel));
     if (data) { await writeAtomic(path.join(folder, "files", rel), data); touched.push(rel); } else if (plan.files[rel] !== null) created.push(rel);
   }
-  const journal = { kind: "repair", summary, startedAt: now, state: "writing", touched, created, fixes: plan.fixes };
+  const journal = { kind, summary, startedAt: now, state: "writing", touched, created, fixes: plan.fixes };
   await saveJournal(folder, journal);
   try {
     await write(dir, plan.files);

@@ -41,7 +41,7 @@ test("Markdown files are imported as documents", async () => {
 
 test("every settings page opens and a changed setting is stored", async () => {
   await app.press("ctrl+,");
-  for (const pane of ["Appearance", "Editor", "Space", "Daily Notes", "Tags", "Data", "Recovery"]) {
+  for (const pane of ["Appearance", "Editor", "Space", "Daily Notes", "Tags", "Templates", "Sync", "Assistant", "Agents", "Advanced", "Data", "Recovery", "Privacy", "Updates", "Help", "Stats", "About"]) {
     await app.click(".rail .row", pane);
     assert.ok((await visible(".main")).length > 40, pane);
   }

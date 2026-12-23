@@ -9,10 +9,12 @@ const CALLS = [
   "assistantInfo", "assistantDownload", "assistantCancelDownload", "assistantRemoveModel", "assistantShowModels", "assistantAsk", "assistantAskOpenAI", "assistantStop", "assistantUnload",
   "assistantSaveKey", "assistantRemoveKey", "loadChat", "saveChat", "deleteChat",
   "spelling", "spellingOn", "spellingDownload", "spellingFix", "spellingLearn", "editAction",
-  "checkVault", "repairVault", "undoRepair", "lastRepair", "createArchive", "restoreArchive", "checkUpdate", "pickNotes", "importAssets", "reload",
+  "openReadOnly", "checkVault", "previewRepair", "repairVault", "previewRebuild", "rebuildLibrary", "undoRepair", "lastRepair", "createArchive", "restoreArchive", "checkUpdate", "downloadUpdate", "cancelUpdate", "installUpdate", "pickNotes", "importAssets", "reload",
+  "assets", "backups", "previewBackup", "showBackup", "trashBackups", "restoreBackup", "validateMigration", "previewRollback", "rollBack",
+  "restartSafe", "showNotices", "showLog", "reportText", "reportScreenshot", "saveReport", "showReport",
   "windowAction", "setTheme", "notify", "copy", "flushed",
 ];
-const EVENTS = ["flush", "window-state", "system-dark", "assistant", "text-menu"];
+const EVENTS = ["flush", "window-state", "system-dark", "assistant", "text-menu", "open-link", "update"];
 
 contextBridge.exposeInMainWorld("draft", {
   ...Object.fromEntries(CALLS.map((name) => [name, (...args) => ipcRenderer.invoke(`draft:${name}`, ...args)])),

@@ -116,7 +116,7 @@ test("Vault Check finds damage, repairs it and the repair can be undone", async 
   await sleep(700);
   writeFileSync(note, "{ damaged");
   await settings("Recovery");
-  await app.click(".button", "Check Now");
+  await app.click(".button", "Check Vault");
   await app.waitFor("the finding", "/“Plan” is damaged/.test(document.querySelector('.issues')?.textContent)");
   await shot("recovery");
   await app.press("ctrl+,");
@@ -125,25 +125,27 @@ test("Vault Check finds damage, repairs it and the repair can be undone", async 
   await onDisk("the setting", () => library().settings.theme === "dark");
   assert.deepEqual(readdirSync(app.vault, { recursive: true }).filter((f) => f.includes("conflict")), [], "checking is not a change by another program");
   await settings("Recovery");
-  await app.click(".button", "Check Now");
-  await app.click(".button.primary", "Repair");
-  await app.click(".modal .button.primary, .dialog .button.primary", "Repair");
-  await app.waitFor("the page again", "/repaired/.test(document.querySelector('.toast')?.textContent)", 9000);
+  await app.click(".button", "Check Vault");
+  await app.click(".button.primary", "Review Repair");
+  await app.waitFor("the plan", "/copies the files this touches/.test(document.querySelector('.plan')?.textContent)");
+  await app.click(".plan .button.primary", "Repair");
+  await app.waitFor("the page again", "/Repaired/.test(document.querySelector('.toast')?.textContent)", 9000);
   assert.equal(text(docNamed("Plan").content), "A & Binside");
   await app.click(".toast button", "Undo");
-  await app.waitFor("the undo", "/before the repair are back/.test(document.querySelector('.toast')?.textContent)", 9000);
+  await app.waitFor("the undo", "/from before the change/.test(document.querySelector('.toast')?.textContent)", 9000);
   assert.equal(readFileSync(note, "utf8"), "{ damaged");
   await settings("Recovery");
-  await app.click(".button", "Check Now");
-  await app.click(".button.primary", "Repair");
-  await app.click(".modal .button.primary, .dialog .button.primary", "Repair");
-  await app.waitFor("the second repair", "/repaired/.test(document.querySelector('.toast')?.textContent)", 9000);
+  await app.click(".button", "Check Vault");
+  await app.click(".button.primary", "Review Repair");
+  await app.waitFor("the plan", "/copies the files this touches/.test(document.querySelector('.plan')?.textContent)");
+  await app.click(".plan .button.primary", "Repair");
+  await app.waitFor("the second repair", "/Repaired/.test(document.querySelector('.toast')?.textContent)", 9000);
 });
 
 test("a backup archive is created and restored into a new folder", async () => {
   const out = path.join(app.dir, "out");
   mkdirSync(out);
-  await settings("Recovery");
+  await settings("Data");
   await choose(out);
   await app.click(".button", "Create…");
   await app.waitFor("the backup", "/Backup saved/.test(document.querySelector('.toast')?.textContent)");
@@ -158,10 +160,10 @@ test("a backup archive is created and restored into a new folder", async () => {
 
 test("the update check names the newer version and opens its page", async () => {
   await app.main.run("(() => { const { shell } = require('electron'); globalThis.opened = []; shell.openExternal = async (u) => { globalThis.opened.push(u); }; })()");
-  await settings("About");
-  await app.click(".button", "Check Now");
-  await app.waitFor("the answer", "/Draft 9\\.1\\.0 is available/.test(document.querySelector('.settings')?.textContent)");
-  await app.click(".button", "Open Download Page");
+  await settings("Updates");
+  await app.click(".button", "Check for Updates");
+  await app.waitFor("the answer", "/Draft 9\\.1\\.0 is available/.test(document.querySelector('.modal')?.textContent)");
+  await app.click(".modal .button", "Open Download Page");
   assert.deepEqual(await app.main.run("globalThis.opened"), [`${PAGE}${process.platform === "win32" ? "windows" : "linux"}-v9.1.0`]);
 });
 

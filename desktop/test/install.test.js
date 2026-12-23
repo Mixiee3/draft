@@ -31,7 +31,7 @@ test("installs the app without the AppImage's own files, then updates it", async
   assert.ok(statSync(where.launcher).mode & 0o100 && statSync(path.join(where.target, "draft")).mode & 0o100);
   assert.ok(lstatSync(path.join(where.target, "resources/engine/lib.so")).isSymbolicLink());
   assert.ok(seen.at(-1) === 1 && seen.every((p, i) => i === 0 || p >= seen[i - 1]));
-  assert.match(readFileSync(where.entry, "utf8"), /Exec=".*\/draft-launch"\n[^]*Exec=".*\/draft-launch" --uninstall/);
+  assert.match(readFileSync(where.entry, "utf8"), /Exec=".*\/draft-launch" %u\n[^]*MimeType=x-scheme-handler\/draft;\n[^]*Exec=".*\/draft-launch" --uninstall/);
   assert.ok(existsSync(where.icon));
   writeFileSync(path.join(where.target, "leftover"), "");
   await install({ source: packed("two", "2.0.0"), where });

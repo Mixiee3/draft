@@ -5,6 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { refreshIndex } from "../src/core/vaultindex.js";
+import { NewerSchemaError } from "../src/core/migrations.js";
+import { emptyLibrary } from "../src/core/model.js";
+import { SyncSetup } from "../src/core/sync/setup.js";
 import { firstRun } from "../src/core/seed.js";
 import { Vault } from "../src/core/vault.js";
 import * as files from "./files.mjs";
@@ -13,7 +16,10 @@ import { assistantCalls } from "./assistant.mjs";
 import { prepareDictionaries, spellingCalls, watchTextMenu } from "./spelling.mjs";
 import { recoveryCalls } from "./recovery.mjs";
 import { syncCalls } from "./sync.mjs";
+import { updateCalls } from "./updates.mjs";
 import { standalone } from "./standalone.mjs";
+import { createSupport, linkIn, SAFE_REASON, safeModeAsked } from "./support.mjs";
+import { inMemoryLibrary, startupProblems } from "../src/core/startup.js";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
@@ -34,9 +40,14 @@ protocol.registerSchemesAsPrivileged([{ scheme: "draft-app", privileges: { stand
 
 prepareDictionaries(path.join(ROOT, "assets/dictionaries"));
 
-const vault = new Vault(vaultDir());
+const safeMode = safeModeAsked();
+const vault = new Vault(vaultDir(), { locked: safeMode ? SAFE_REASON : null });
+const isFirst = app.requestSingleInstanceLock();
+const support = isFirst ? createSupport({ window: () => win, version: () => app.getVersion(), safeMode }) : null;
+const syncDir = path.join(app.getPath("userData"), "sync");
 let win = null;
 let flushed = false;
+let link = linkIn(process.argv); // waits for the page to be ready
 
 /* ---------- Window ---------- */
 
@@ -77,7 +88,7 @@ function createWindow() {
       if (response === 1) { flushed = true; win?.close(); }
     }, FLUSH_MS);
   });
-  win.on("closed", () => { win = null; });
+  win.on("closed", () => { win = null; support.end(); });
   win.loadURL(`${ORIGIN}/index.html`);
 }
 
@@ -105,24 +116,43 @@ function serve(request) {
 const str = (v, max = 4096) => { if (typeof v !== "string" || v.length > max) throw new Error("Invalid argument"); return v; };
 const obj = (v) => { if (v === null || typeof v !== "object") throw new Error("Invalid argument"); return v; };
 
+const READ_ONLY_START = "Draft opened your notes read-only because of a problem it found at launch. Nothing is written until you repair it in Settings › Recovery.";
+
+/** The library to open. A new vault gets its first notes; one that is only read stays as it is on disk. */
+async function openLibrary() {
+  if (vault.readOnlyReason) {
+    const found = await vault.loadLibrary().catch((e) => { if (e instanceof NewerSchemaError) throw e; return inMemoryLibrary(vault.dir); });
+    return { library: found ?? emptyLibrary(), isNew: false };
+  }
+  await vault.prepare();
+  const found = await vault.loadLibrary();
+  if (found) return { library: found, isNew: false };
+  const { library, docs } = firstRun();
+  for (const d of docs) await vault.saveDoc(d);
+  await vault.saveLibrary(library);
+  return { library, isNew: true };
+}
+
 async function boot() {
-  const info = { vaultDir: vault.dir, platform: process.platform, version: app.getVersion(), dark: nativeTheme.shouldUseDarkColors };
+  const info = { vaultDir: vault.dir, platform: process.platform, version: app.getVersion(), dark: nativeTheme.shouldUseDarkColors, safeMode };
   try {
-    await vault.prepare();
-    let library = await vault.loadLibrary();
-    const isNew = !library;
-    if (isNew) {
-      const seed = firstRun();
-      for (const d of seed.docs) await vault.saveDoc(d);
-      await vault.saveLibrary(seed.library);
-      library = seed.library;
-    }
-    return { ...info, library, isNew: isNew && !process.env.DRAFT_NO_WELCOME, index: await reindex(library.docs, library.settings.tagRules, await vault.loadIndex()), readOnly: vault.readOnlyReason };
+    const startup = vault.readOnlyReason ? [] : await startupProblems(vault.dir, { synced: !!(await new SyncSetup({ dir: syncDir, vault }).config()) });
+    if (startup.length) { support.log.write(`stopped at launch: ${startup.map((i) => i.kind).join(", ")}`); return { ...info, startup }; }
+    const { library, isNew } = await openLibrary(), first = link;
+    link = null;
+    const index = await reindex(library.docs, library.settings.tagRules, await vault.loadIndex());
+    return { ...info, library, index, link: first, crash: support.takeCrash(), isNew, quietStart: !!process.env.DRAFT_NO_WELCOME, readOnly: vault.readOnlyReason };
   } catch (e) {
     console.error("Could not open the vault:", e);
+    support.log.write(`could not open the vault: ${e.code ?? e.name}`);
     return { ...info, error: vault.readOnlyReason ?? e.message };
   }
 }
+
+/** Notes when something was last written; a failure goes to the log by its code alone. */
+const saving = (what, run) => async (...args) => {
+  try { const out = await run(...args); support.saved(); return out; } catch (e) { support.log.write(`${what} failed: ${e.code ?? e.name}`); throw e; }
+};
 
 async function reindex(docs, rules, old) {
   const load = async (id) => {
@@ -142,9 +172,10 @@ const windowActions = {
 
 const calls = {
   boot,
-  saveLibrary: (lib) => vault.saveLibrary(obj(lib)),
+  saveLibrary: saving("saving the library", (lib) => vault.saveLibrary(obj(lib))),
   loadDoc: async (id) => ({ doc: await vault.loadDoc(str(id)), readOnly: vault.readOnlyReason }),
-  saveDoc: (doc) => vault.saveDoc(obj(doc)),
+  saveDoc: saving("saving a note", (doc) => vault.saveDoc(obj(doc))),
+  openReadOnly: () => vault.openReadOnly(READ_ONLY_START),
   purgeDoc: (id) => vault.purgeDoc(str(id)),
   snapshots: (id) => vault.snapshots(str(id)),
   loadSnapshot: (id, name) => vault.loadSnapshot(str(id), str(name)),
@@ -164,9 +195,13 @@ const calls = {
   pickText: (kind) => files.pickText(win, str(kind)),
   saveText: (name, ext, text) => files.saveText(win, str(name), str(ext), str(text, Infinity)),
   exportSite: (name, pages) => files.exportSite(win, { vault, dist: DIST }, str(name), obj(pages)),
-  ...syncCalls({ vault, dir: path.join(app.getPath("userData"), "sync"), window: () => win, companion: path.join(DIST, "draft-sync.mjs") }),
+  ...syncCalls({ vault, dir: syncDir, window: () => win, companion: path.join(DIST, "draft-sync.mjs") }),
   ...agentCalls({ vault, server: path.join(DIST, "draft-mcp.mjs") }),
-  ...recoveryCalls({ vault, window: () => win, version: () => app.getVersion(), syncDir: path.join(app.getPath("userData"), "sync") }),
+  ...recoveryCalls({ vault, window: () => win, version: () => app.getVersion(), syncDir }),
+  ...support?.calls,
+  ...(isFirst ? updateCalls({ window: () => win, version: () => app.getVersion(), log: support.log }) : {}),
+  // A program outside cannot open a file inside the app's own archive.
+  showNotices: () => shell.openPath(app.isPackaged ? path.join(process.resourcesPath, "licenses") : path.join(DIST, "licenses")),
   pickNotes: () => files.pickNotes(win),
   importAssets: (names) => files.importAssets(vault, obj(names)),
   reload: () => win.webContents.reload(),
@@ -190,9 +225,16 @@ function registerCalls() {
 
 /* ---------- Start ---------- */
 
-if (!app.requestSingleInstanceLock()) app.quit();
+if (!isFirst) app.quit();
 else {
-  app.on("second-instance", () => { if (win?.isMinimized()) win.restore(); win?.focus(); });
+  app.on("second-instance", (_e, argv) => {
+    if (win?.isMinimized()) win.restore();
+    win?.focus();
+    const wanted = linkIn(argv);
+    if (wanted) win?.webContents.send("draft:open-link", wanted);
+  });
+  // Linux learns it from the desktop entry; Windows keeps it in the user's registry.
+  if (process.platform === "win32" && app.isPackaged) app.setAsDefaultProtocolClient("draft");
   app.on("window-all-closed", () => app.quit());
   app.whenReady().then(() => {
     protocol.handle("draft-app", serve);

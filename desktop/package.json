@@ -1,7 +1,7 @@
 {
   "name": "draft-desktop",
   "productName": "Draft",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Draft for Linux and Windows: local-first notes in the same vault format as Draft for macOS.",
   "license": "AGPL-3.0-only",
@@ -52,12 +52,19 @@
     },
     "files": [
       "dist/**",
+      "!dist/licenses/**",
       "electron/**",
       "src/core/**",
       "assets/icon.png",
       "assets/dictionaries/**",
       "LICENSE",
       "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/licenses",
+        "to": "licenses"
+      }
     ],
     "linux": {
       "extraResources": [

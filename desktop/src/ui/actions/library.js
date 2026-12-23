@@ -8,7 +8,7 @@ import { builtInTemplate, templateBlocks } from "../../core/templates.js";
 import { getState, setState } from "../store.js";
 import { changeDoc, ensureDoc, flushAll, flushDocs, forgetDocs, markDirty, rebuildIndex, setLibrary } from "./save.js";
 import { attempt, confirm, prompt, toast } from "./feedback.js";
-import { activeView, openDoc, openView } from "./tabs.js";
+import { activeView, closeTab, openDoc, openDocHere, openView } from "./tabs.js";
 
 const api = window.draft;
 const GENERAL = "General";
@@ -104,6 +104,12 @@ async function purge(ids) {
   setLibrary((l) => L.removeDocs(l, ids));
   for (const id of ids) await attempt("Could not delete a file", () => api.purgeDoc(id));
 }
+/** Removes a note nobody wrote in, with its tab and without asking. */
+export async function discardDoc(id) {
+  const tab = lib().tabs.find((t) => t.view.docId === id);
+  if (tab) closeTab(tab.id);
+  await purge([id]);
+}
 export async function deleteForever(id) {
   if (!writable()) return;
   const ids = [id, ...L.descendants(lib(), id).filter((d) => lib().docs[d].deletedAt != null)];
@@ -160,7 +166,7 @@ export async function dailyNote(day, { create = true } = {}) {
   if (id && template) changeDoc(id, { content: reId(template.content), appearance: template.appearance });
   return id;
 }
-export async function openDaily(day = todayKey()) { const id = await dailyNote(day); if (id) openDoc(id); }
+export async function openDaily(day = todayKey(), { inPlace = false } = {}) { const id = await dailyNote(day); if (id) (inPlace ? openDocHere : openDoc)(id); }
 
 /** Change a document's content whether or not it is open in the editor. */
 export async function changeContent(id, change) {
