@@ -28,6 +28,8 @@ A free, open-source, local-first notes app for macOS — built for writing, thin
 
 > Draft is a calm place to write first and organise later. Your notes remain plain, portable files on your Mac. No account is required, and nothing leaves your computer unless you explicitly turn on a network feature.
 
+**On Linux and Windows:** early versions with the same notes format are on the [releases page](https://github.com/Mixiee3/draft/releases), under “Draft for Linux” and “Draft for Windows”. Their code is in [desktop/](desktop/README.md).
+
 ## Why Draft?
 
 Most note apps make you choose between a beautiful writing space and ownership of your data. Draft is an attempt to keep both.

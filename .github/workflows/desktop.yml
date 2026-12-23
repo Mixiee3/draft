@@ -1,0 +1,52 @@
+# Draft for Linux and Windows (desktop/). On Windows the setup program is built, installed and the installed app is driven.
+name: Desktop
+on:
+  push: { branches: [main], paths: ["desktop/**", ".github/workflows/desktop.yml"] }
+  pull_request: { paths: ["desktop/**", ".github/workflows/desktop.yml"] }
+  workflow_dispatch:
+permissions: { contents: read }
+defaults: { run: { working-directory: desktop } }
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:win
+      - name: Install with the setup program
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem release/Draft-Setup-*.exe).FullName
+          $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "setup ended with $($p.ExitCode)" }
+          "ELECTRON=$env:LOCALAPPDATA\Programs\Draft\Draft.exe" >> $env:GITHUB_ENV
+      - run: mkdir shots
+      - name: Drive the installed app
+        shell: pwsh
+        # The Assistant's tests use a stand-in engine that only starts on Linux; here its real engine must at least start.
+        run: |
+          & "$env:LOCALAPPDATA\Programs\Draft\resources\engine\llama-server.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "the engine does not start: $LASTEXITCODE" }
+          node --test --test-concurrency=2 (Get-ChildItem test/e2e/*.e2e.js | Where-Object Name -ne 'assistant.e2e.js' | ForEach-Object FullName)
+        env: { SHOTS: "${{ github.workspace }}/desktop/shots" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: |
+            desktop/shots/*.png
+            desktop/release/Draft-Setup-*.exe
