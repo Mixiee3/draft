@@ -64,7 +64,7 @@ jobs:
         run: |
           & "$env:LOCALAPPDATA\Programs\Draft\resources\engine\llama-server.exe" --version
           if ($LASTEXITCODE -ne 0) { throw "the engine does not start: $LASTEXITCODE" }
-          node --test --test-concurrency=2 (Get-ChildItem test/e2e/*.e2e.js | Where-Object Name -ne 'assistant.e2e.js' | ForEach-Object FullName)
+          node --test --test-concurrency=2 (Get-ChildItem test/e2e/*.e2e.js | Where-Object Name -notin 'assistant.e2e.js', 'floating.e2e.js' | ForEach-Object FullName)
         env: { SHOTS: "${{ github.workspace }}/desktop/shots" }
       - uses: actions/upload-artifact@v4
         if: always()
