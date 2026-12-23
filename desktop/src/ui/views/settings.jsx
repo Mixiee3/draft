@@ -14,14 +14,16 @@ import { cx, IconButton, Segmented, Switch } from "../widgets.jsx";
 import { AgentsPane } from "./settings-agents.jsx";
 import { AssistantPane } from "./settings-assistant.jsx";
 import { SpellingOptions } from "./settings-spelling.jsx";
+import { RecoveryPane } from "./settings-recovery.jsx";
 import { SyncPane } from "./settings-sync.jsx";
+import { UpdatesGroup } from "./settings-updates.jsx";
 import { RailTop, Row } from "../rail.jsx";
-import { sizeText } from "../../editor/schema.js";
+import { sizeText } from "../../core/text.js";
 
-const PANES = [["appearance", "Appearance", "palette"], ["editor", "Editor", "cursor"], ["space", "Space", "layers"], ["daily", "Daily Notes & Tasks", "calendar"], ["tags", "Tags", "hash"], ["sync", "Sync", "sync"], ["assistant", "Assistant", "effects"], ["agents", "Agents", "bot"], ["data", "Data & Storage", "drive"], ["stats", "Stats", "stats"], ["about", "About Draft", "info"]];
+const PANES = [["appearance", "Appearance", "palette"], ["editor", "Editor", "cursor"], ["space", "Space", "layers"], ["daily", "Daily Notes & Tasks", "calendar"], ["tags", "Tags", "hash"], ["sync", "Sync", "sync"], ["assistant", "Assistant", "effects"], ["agents", "Agents", "bot"], ["data", "Data & Storage", "drive"], ["recovery", "Recovery", "restore"], ["stats", "Stats", "stats"], ["about", "About Draft", "info"]];
 const ACCENTS = ["#5b6cf0", "#2f9bd8", "#e0558f", "#2fae8c", "#9b6cf0", "#e0a42e", "#8a8d94"];
 const SECTION_NAMES = { today: "Today", calendar: "Calendar", tasks: "Tasks", starred: "Starred", folders: "Folders", tags: "Tags" };
-const SHORTCUTS = [["New document", "Ctrl+N"], ["Quick Open", "Ctrl+O"], ["Today’s note", "Ctrl+Shift+D"], ["Close tab", "Ctrl+W"], ["Next / previous tab", "Ctrl+Tab / Ctrl+Shift+Tab"], ["Find and replace", "Ctrl+F"], ["Assistant", "Ctrl+J"], ["Sidebar", "Ctrl+\\"], ["Focus mode", "Ctrl+Shift+F"], ["Style panel", "Ctrl+Shift+S"], ["Title … Strong, Body", "Ctrl+Alt+1 … 4, 0"], ["Lists", "Ctrl+Shift+7, 8, 9"], ["Move block", "Alt+Shift+↑ ↓"], ["Select block", "Esc"], ["Check task, open toggle", "Ctrl+Enter"], ["Save a version", "Ctrl+Alt+S"]];
+const HOURS = Array.from({ length: 18 }, (_, i) => i + 5), WORDS_PER_MINUTE = 230;
 
 const Group = ({ title, children }) => <><h5>{title}</h5><div className="sheet">{children}</div></>;
 const Option = ({ title, text, children }) => <div className="option"><div><b>{title}</b>{text && <p>{text}</p>}</div>{children}</div>;
@@ -52,7 +54,7 @@ function EditorPane() {
         <Option title="Dates in text"><Segmented label="Dates in text" value={s.dateStyle} options={[{ id: "chip", label: "Chip" }, { id: "plain", label: "Plain" }]} onChange={(dateStyle) => setSettings({ dateStyle })} /></Option>
       </Group>
       <SpellingOptions />
-      <Group title="Keyboard">{SHORTCUTS.map(([l, k]) => <Option key={l} title={l}><kbd>{k}</kbd></Option>)}</Group>
+      <Group title="Keyboard"><Option title="Keyboard shortcuts" text="Everything the keyboard can do, with a search."><kbd>Ctrl+/</kbd><button type="button" className="button small" onClick={() => setState({ overlay: { kind: "shortcuts" } })}>Show</button></Option></Group>
     </>
   );
 }
@@ -64,14 +66,18 @@ function SpacePane() {
 function DailyPane() {
   const s = useSettings(), lib = useStore((x) => x.library);
   const docs = [...ownTemplates(lib).map((m) => [m.id, `${titleOf(m)} (template)`]), ...liveDocs(lib).filter((m) => !m.dailyDate).map((m) => [m.id, titleOf(m)])];
-  return (
+  return (<>
     <Group title="Daily notes">
       <Toggle name="showDailyNotes" title="Show daily notes in All Docs" />
       <Option title="Start daily notes from" text="A copy of this document, with its style."><Choice label="Daily template" value={s.dailyTemplateId ?? ""} options={[["", "Empty note"], ...docs]} onChange={(v) => setSettings({ dailyTemplateId: v || null })} /></Option>
       <Option title="Week starts on"><Choice label="Week starts on" value={String(s.weekStart)} options={[["0", "System"], ["1", "Sunday"], ["2", "Monday"]]} onChange={(v) => setSettings({ weekStart: Number(v) })} /></Option>
       <Option title="A new day starts at" text="Late nights still count as the day before."><Choice label="A new day starts at" value={String(s.dayStartHour)} options={[0, 1, 2, 3, 4, 5, 6].map((h) => [String(h), `${String(h).padStart(2, "0")}:00`])} onChange={(v) => setSettings({ dayStartHour: Number(v) })} /></Option>
     </Group>
-  );
+    <Group title="Reminders">
+      <Toggle name="reminders" title="Remind me when tasks are due" text="A notification on this computer while Draft is open. What came up while it was closed is shown at the next start, for up to a day." />
+      <Option title="Time for tasks with only a date"><Choice label="Time for tasks with only a date" value={String(s.reminderHour)} options={HOURS.map((h) => [String(h), `${String(h).padStart(2, "0")}:00`])} onChange={(v) => setSettings({ reminderHour: Number(v) })} /></Option>
+    </Group>
+  </>);
 }
 function TagsPane() {
   const { tagRules: r } = useSettings();
@@ -98,15 +104,15 @@ function DataPane() {
 }
 function StatsPane() {
   const lib = useStore((s) => s.library), docs = liveDocs(lib), words = docs.reduce((n, m) => n + m.words, 0);
-  const rows = [["Documents", docs.length], ["Words", words], ["Blocks", docs.reduce((n, m) => n + m.blocks, 0)], ["Folders", lib.folders.length], ["Daily notes", docs.filter((m) => m.dailyDate).length], ["Starred", docs.filter((m) => m.starred).length]];
+  const rows = [["Documents", docs.length], ["Words", words], ["Blocks", docs.reduce((n, m) => n + m.blocks, 0)], ["Folders", lib.folders.length], ["Daily notes", docs.filter((m) => m.dailyDate).length], ["Starred", docs.filter((m) => m.starred).length], ["Nested pages", docs.filter((m) => m.parentDocId).length], ["Minutes to read", Math.max(1, Math.ceil(words / WORDS_PER_MINUTE))]];
   return <Group title={lib.space.name}>{rows.map(([l, n]) => <Option key={l} title={l}><span>{n.toLocaleString()}</span></Option>)}</Group>;
 }
 function AboutPane() {
   const version = useStore((s) => s.version);
-  return <><Group title="Draft"><Option title={`Version ${version}`} text="The Linux edition of Draft. Free software under the AGPL-3.0."><button type="button" className="button small" onClick={() => attempt("Could not open the link", () => window.draft.openExternal("https://github.com/Mixiee3/draft"))}>Source</button></Option></Group><p className="panel-note">No account, no cloud, no tracking. Fonts: Inter, Source Serif 4, JetBrains Mono and Nunito (OFL). Icons: Lucide (ISC). Editor: ProseMirror (MIT).</p></>;
+  return <><Group title="Draft"><Option title={`Version ${version}`} text="Draft for Linux and Windows. Free software under the AGPL-3.0."><button type="button" className="button small" onClick={() => attempt("Could not open the link", () => window.draft.openExternal("https://github.com/Mixiee3/draft"))}>Source</button></Option></Group><UpdatesGroup /><p className="panel-note">No account, no cloud, no tracking. Fonts: Inter, Source Serif 4, JetBrains Mono and Nunito (OFL). Icons: Lucide (ISC). Editor: ProseMirror (MIT).</p></>;
 }
 
-const CONTENT = { appearance: Appearance, editor: EditorPane, space: SpacePane, daily: DailyPane, tags: TagsPane, sync: SyncPane, assistant: AssistantPane, agents: AgentsPane, data: DataPane, stats: StatsPane, about: AboutPane };
+const CONTENT = { appearance: Appearance, editor: EditorPane, space: SpacePane, daily: DailyPane, tags: TagsPane, sync: SyncPane, assistant: AssistantPane, agents: AgentsPane, data: DataPane, recovery: RecoveryPane, stats: StatsPane, about: AboutPane };
 export function SettingsRail() {
   const pane = useStore((s) => s.settingsPane);
   return <><RailTop /><div className="settings-title"><IconButton icon="back" label="Back" onClick={goBack} /><b>Settings</b></div><nav className="rail-scroll">{PANES.map(([id, label, icon]) => <Row key={id} icon={icon} label={label} active={pane === id} onOpen={() => setState({ settingsPane: id })} />)}</nav></>;

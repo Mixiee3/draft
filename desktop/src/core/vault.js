@@ -72,6 +72,10 @@ export class Vault {
   }
 
   drain() { return this.#queue; }
+  /** Runs `work` on the files while nothing else is read or written. */
+  exclusive(work) { return this.#run(() => work(this.dir)); }
+  /** Forgets what was read before: the files were changed on purpose and the page loads them anew. */
+  reopen() { this.readOnlyReason = null; this.#known.clear(); }
 
   #assertWritable() { if (this.readOnlyReason) throw new Error(this.readOnlyReason); }
 

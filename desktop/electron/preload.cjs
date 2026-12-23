@@ -9,6 +9,7 @@ const CALLS = [
   "assistantInfo", "assistantDownload", "assistantCancelDownload", "assistantRemoveModel", "assistantShowModels", "assistantAsk", "assistantAskOpenAI", "assistantStop", "assistantUnload",
   "assistantSaveKey", "assistantRemoveKey", "loadChat", "saveChat", "deleteChat",
   "spelling", "spellingOn", "spellingDownload", "spellingFix", "spellingLearn", "editAction",
+  "checkVault", "repairVault", "undoRepair", "lastRepair", "createArchive", "restoreArchive", "checkUpdate", "pickNotes", "importAssets", "reload",
   "windowAction", "setTheme", "notify", "copy", "flushed",
 ];
 const EVENTS = ["flush", "window-state", "system-dark", "assistant", "text-menu"];

@@ -23,3 +23,11 @@ export function findAll(text, term) {
   for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + needle.length)) out.push({ from: i, to: i + needle.length });
   return out;
 }
+
+/** A file size as a person writes it. */
+export function sizeText(bytes) {
+  if (!Number.isFinite(bytes)) return "";
+  const units = ["bytes", "KB", "MB", "GB"];
+  const i = bytes < 1000 ? 0 : Math.min(3, Math.floor(Math.log10(bytes) / 3));
+  return `${i ? (bytes / 1000 ** i).toFixed(1).replace(/\.0$/, "") : bytes} ${units[i]}`;
+}

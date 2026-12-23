@@ -4,7 +4,7 @@ import { changedShare, diffWords, SCOPES } from "../core/assistant.js";
 import { place, sendToOpenAI } from "./actions/assistant.js";
 import { setState, useSettings } from "./store.js";
 import { Answer } from "./assistant.jsx";
-import { Modal } from "./overlays.jsx";
+import { Modal } from "./modal.jsx";
 
 const MANY_CHANGES = 0.4;
 const close = () => setState({ overlay: null });

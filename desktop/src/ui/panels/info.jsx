@@ -7,6 +7,7 @@ import { setState, useStore } from "../store.js";
 import { openMenu } from "../actions/feedback.js";
 import * as A from "../actions/library.js";
 import { copyMarkdown, exportHtml, exportMarkdown, exportSite, printDoc } from "../actions/export.js";
+import { present } from "../sheets.jsx";
 import { commandById, keyLabel } from "../../editor/commands.js";
 import { redo, undo } from "prosemirror-history";
 import { moveItems } from "../menus.js";
@@ -28,7 +29,8 @@ function PageInfo({ id, doc }) {
       <Fact icon="calendar" label="Created" value={relativeTime(doc.createdAt)} /><Fact icon="clock" label="Updated" value={relativeTime(doc.updatedAt)} /><Fact icon="type" label="Words" value={words.toLocaleString()} /><Fact icon="text" label="Characters" value={chars.toLocaleString()} />
       <Fact icon="layers" label="Blocks" value={blocks} /><Fact icon="folder" label="Location" value={folderPath(lib, meta.folderId).map((f) => f.name).join(" / ") || "Unsorted"} />
       <h5>Actions</h5>
-      <Action icon="present" label="Focus Mode" hint="Ctrl ⇧ F" onClick={() => setState({ focusMode: true, panel: null })} />
+      <Action icon="present" label="Present" hint="Ctrl Alt P" onClick={() => present(id)} />
+      <Action icon="cursor" label="Focus Mode" hint="Ctrl ⇧ F" onClick={() => setState({ focusMode: true, panel: null })} />
       <Action icon="move" label="Move to…" onClick={(e) => openMenu(e.currentTarget, moveItems(id))} />
       <Action icon={meta.starred ? "unstar" : "star"} label={meta.starred ? "Remove Star" : "Star Document"} onClick={() => A.toggleStar(id)} />
       <Action icon="copy" label="Duplicate" onClick={() => A.duplicateDoc(id)} />

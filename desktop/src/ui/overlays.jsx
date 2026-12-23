@@ -12,6 +12,8 @@ import { attempt, closeMenu, confirm, hideToast } from "./actions/feedback.js";
 import { createDoc, restoreVersion, saveVersion, setAppearance } from "./actions/library.js";
 import { setLibrary } from "./actions/save.js";
 import { openDoc } from "./actions/tabs.js";
+import { ImportPreview, Present, ShortcutsSheet } from "./sheets.jsx";
+import { Modal } from "./modal.jsx";
 import { SketchSheet } from "./sketch.jsx";
 import { TemplatePicker } from "./templates.jsx";
 import { Welcome } from "./welcome.jsx";
@@ -56,22 +58,6 @@ function Menu({ menu }) {
 
 /* ---------- Dialogs ---------- */
 
-export function Modal({ children, close, className, label }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const before = document.activeElement;
-    if (!ref.current.contains(document.activeElement)) (ref.current.querySelector("input,[data-first]") ?? ref.current).focus();
-    return () => before instanceof HTMLElement && before.isConnected && before.focus({ preventScroll: true });
-  }, []);
-  const keys = (e) => {
-    if (e.key === "Escape") { e.stopPropagation(); close(); return; }
-    if (e.key !== "Tab") return;
-    const all = [...ref.current.querySelectorAll("button:not(:disabled),input,select,[tabindex='0']")];
-    const edge = e.shiftKey ? all[0] : all.at(-1);
-    if (document.activeElement === edge || document.activeElement === ref.current) { e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0])?.focus(); }
-  };
-  return <div className="shade" onPointerDown={(e) => e.target === e.currentTarget && close()}><div ref={ref} tabIndex={-1} className={cx("modal", className)} role="dialog" aria-modal="true" aria-label={label} onKeyDown={keys}>{children}</div></div>;
-}
 function Dialog({ dialog: d }) {
   const input = useRef(null);
   const cancel = () => d.done(d.kind === "prompt" ? null : false);
@@ -143,7 +129,7 @@ function ImageView({ attrs }) {
   return <div className="shade lightbox" onClick={closeOverlay}><img src={attrs.assetId ? assetURL(attrs.assetId) : attrs.src} alt={attrs.alt ?? ""} /><IconButton icon="close" label="Close" onClick={closeOverlay} /></div>;
 }
 
-const OVERLAYS = { quickOpen: QuickOpen, styles: StyleGallery, history: Versions, image: ImageView, sketch: SketchSheet, templates: TemplatePicker, agent: AgentReview, assistantConsent: AssistantConsent, assistantPreview: AssistantPreview, welcome: Welcome };
+const OVERLAYS = { quickOpen: QuickOpen, styles: StyleGallery, history: Versions, image: ImageView, sketch: SketchSheet, templates: TemplatePicker, agent: AgentReview, assistantConsent: AssistantConsent, assistantPreview: AssistantPreview, welcome: Welcome, present: Present, shortcuts: ShortcutsSheet, import: ImportPreview };
 export function Overlays() {
   const overlay = useStore((s) => s.overlay), dialog = useStore((s) => s.dialog), menu = useStore((s) => s.menu), toast = useStore((s) => s.toast);
   const View = overlay && OVERLAYS[overlay.kind];

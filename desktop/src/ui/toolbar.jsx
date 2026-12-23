@@ -176,6 +176,7 @@ export const readDate = (text) => parseDate(text, todayKey(), getState().library
 /* ---------- Tables ---------- */
 
 const TABLE_ACTIONS = [["rowBelow", "Add row"], ["colRight", "Add column"], ["deleteRow", "Delete row"], ["deleteCol", "Delete column"], ["deleteTable", "Delete table"]];
+const TABLE_MORE = [["rowAbove", "Add Row Above", "up"], ["colLeft", "Add Column Before", "back"], "-", ["rowUp", "Move Row Up", "up"], ["rowDown", "Move Row Down", "down"], ["colPrev", "Move Column Left", "back"], ["colNext", "Move Column Right", "forward"]];
 export function TableBar({ editor }) {
   useStore((s) => s.editorTick);
   const t = tableAt(editor.state.selection);
@@ -183,7 +184,8 @@ export function TableBar({ editor }) {
   const r = dom instanceof Element ? dom.getBoundingClientRect() : null;
   const [ref, style] = useFloating(r && { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, { side: "bottom", gap: 4 });
   if (!t || !r || !editor.view.hasFocus()) return null;
-  return <div ref={ref} className="table-bar" style={style} onMouseDown={(e) => e.preventDefault()}>{TABLE_ACTIONS.map(([id, label]) => <button key={id} type="button" onClick={() => editor.exec(tableEdit(id))}>{label}</button>)}</div>;
+  const more = TABLE_MORE.map((x) => (x === "-" ? x : { label: x[1], icon: x[2], disabled: !tableEdit(x[0])(editor.state), run: () => { editor.exec(tableEdit(x[0])); editor.focus(); } }));
+  return <div ref={ref} className="table-bar" style={style} onMouseDown={(e) => e.preventDefault()}>{TABLE_ACTIONS.map(([id, label]) => <button key={id} type="button" onClick={() => editor.exec(tableEdit(id))}>{label}</button>)}<button type="button" title="More table actions" aria-label="More table actions" onClick={(e) => openMenu(e.currentTarget, more)}><Icon name="more" size={14} /></button></div>;
 }
 
 /** Actions for whole selected blocks (Esc, then Shift+arrows). */

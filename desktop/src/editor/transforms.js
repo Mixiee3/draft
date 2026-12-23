@@ -330,7 +330,14 @@ export const tableEdit = (what) => (state, dispatch) => {
   const rows = rowsOf(t.table);
   const blankRow = () => rows[0].map(() => N.tableCell.create());
   const spliced = (list, i, remove, ...add) => Object.assign([...list.slice(0, i), ...add, ...list.slice(i + remove)], { rowAttrs: list.rowAttrs });
+  const swapped = (list, i, j) => Object.assign(list.map((x, k) => (k === i ? list[j] : k === j ? list[i] : x)), { rowAttrs: list.rowAttrs });
+  const moveRow = (to) => (to < 0 || to >= rows.length ? false : withRows(state, dispatch, t, swapped(rows, t.row, to), to, t.col));
+  const moveCol = (to) => (to < 0 || to >= rows[0].length ? false : withRows(state, dispatch, t, rows.map((r) => swapped(r, t.col, to)), t.row, to));
   switch (what) {
+    case "rowUp": return moveRow(t.row - 1);
+    case "rowDown": return moveRow(t.row + 1);
+    case "colPrev": return moveCol(t.col - 1);
+    case "colNext": return moveCol(t.col + 1);
     case "rowAbove": return withRows(state, dispatch, t, spliced(rows, t.row, 0, Object.assign(blankRow(), { rowAttrs: {} })), t.row, t.col);
     case "rowBelow": return withRows(state, dispatch, t, spliced(rows, t.row + 1, 0, Object.assign(blankRow(), { rowAttrs: {} })), t.row + 1, t.col);
     case "colLeft": return withRows(state, dispatch, t, rows.map((r) => spliced(r, t.col, 0, N.tableCell.create())), t.row, t.col);

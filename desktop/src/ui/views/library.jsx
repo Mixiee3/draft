@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { relativeTime } from "../../core/days.js";
 import { childFolders, dateGroups, docsInView, folderPath, liveDocs, sortDocs, titleOf, TRASH_DAYS } from "../../core/library.js";
-import { importedDoc } from "../../core/mdparse.js";
+import { chooseImport } from "../actions/import.js";
 import { isEmptyQuery, parseQuery, QueryError, search } from "../../core/search.js";
 import { styleForDisplay } from "../../core/styles.js";
 import { getState, setState, useStore } from "../store.js";
@@ -112,7 +112,7 @@ export function LibraryScreen({ view }) {
   useEffect(() => () => setState({ search: "", searchOpen: false }), []);
   const folder = lib.folders.find((f) => f.id === view.folderId);
   const more = [
-    ...(folder ? [...folderMenu(folder).slice(1), "-"] : []), { label: "New from Template…", icon: "template", hint: "Ctrl+Alt+N", run: () => setState({ overlay: { kind: "templates" } }) }, "-", { label: "Import Markdown…", icon: "upload", run: () => A.importMarkdown(importedDoc) },
+    ...(folder ? [...folderMenu(folder).slice(1), "-"] : []), { label: "New from Template…", icon: "template", hint: "Ctrl+Alt+N", run: () => setState({ overlay: { kind: "templates" } }) }, "-", { label: "Import…", icon: "upload", hint: "Ctrl+Shift+I", run: chooseImport },
     { label: "Export These as Markdown…", icon: "markdown", disabled: !docs.length || trash, run: () => exportMarkdown(docs.map((m) => m.id), viewTitle(lib, view), true) },
     { label: "Export These as a Website…", icon: "globe", disabled: !docs.length || trash, run: () => exportSite(docs.map((m) => m.id), viewTitle(lib, view)) },
     ...(trash ? ["-", { label: "Delete All Permanently…", icon: "trash", danger: true, disabled: !docs.length, run: A.emptyTrash }] : []),

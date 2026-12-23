@@ -30,7 +30,8 @@ test("Markdown files are imported as documents", async () => {
   await app.main.run(`(() => { require('electron').dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [${JSON.stringify(path.join(dir, "Recipe.md"))}] }); })()`);
   await app.click(".tab.home");
   await app.click(".lib-head button[aria-label*='ore']");
-  await app.click(".menu button", "Import Markdown");
+  await app.click(".menu button", "Import");
+  await app.click(".import .button.primary", "Import 1");
   await sleep(1200);
   const imported = Object.values(library().docs).find((m) => ["Recipe", "Soup"].includes(m.title));
   assert.ok(imported);
@@ -40,7 +41,7 @@ test("Markdown files are imported as documents", async () => {
 
 test("every settings page opens and a changed setting is stored", async () => {
   await app.press("ctrl+,");
-  for (const pane of ["Appearance", "Editor", "Space", "Daily Notes", "Tags", "Data"]) {
+  for (const pane of ["Appearance", "Editor", "Space", "Daily Notes", "Tags", "Data", "Recovery"]) {
     await app.click(".rail .row", pane);
     assert.ok((await visible(".main")).length > 40, pane);
   }

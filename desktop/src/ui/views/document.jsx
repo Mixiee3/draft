@@ -15,6 +15,7 @@ import { moveItems } from "../menus.js";
 import { makeHost } from "../editorhost.js";
 import { Icon } from "../icons.jsx";
 import { Backdrop, cx } from "../widgets.jsx";
+import { ImageBar } from "../imagebar.jsx";
 import { insertMenu, SelectionToolbar, SuggestMenu, TableBar, BlockBar, BlockHandle } from "../toolbar.jsx";
 import { FormatPanel } from "../panels/format.jsx";
 import { StylePanel } from "../panels/style.jsx";
@@ -163,7 +164,7 @@ function Page({ id, doc }) {
         </article>
       </div>
       <TopBar id={id} />
-      {editor && !getState().readOnly && <><BlockHandle editor={editor} /><SelectionToolbar editor={editor} look={look} /><SuggestMenu editor={editor} docId={id} /><TableBar editor={editor} /><BlockBar editor={editor} /></>}
+      {editor && !getState().readOnly && <><BlockHandle editor={editor} /><SelectionToolbar editor={editor} look={look} /><SuggestMenu editor={editor} docId={id} /><TableBar editor={editor} /><ImageBar editor={editor} /><BlockBar editor={editor} /></>}
       {PanelView && <div className="panel" role="complementary"><PanelView id={id} doc={doc} editor={editor} look={look} close={() => setState({ panel: null })} /></div>}
     </div>
   );

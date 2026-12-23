@@ -80,6 +80,9 @@ export function syncNow({ allowMassDeletion = false } = {}) {
   return running;
 }
 
+/** Resolves when no round is running. */
+export const syncSettled = () => running ?? Promise.resolve();
+
 export async function startSync(folder, key = null) {
   const config = await api.syncStart(folder, key);
   setSync({ ...config, on: true, error: null, at: null, waiting: [], devices: [] });

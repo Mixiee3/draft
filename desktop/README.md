@@ -62,7 +62,7 @@ A new copy is written next to the old one and swapped in at the end, so a failur
 
 `npm run dist:win` makes a normal setup program, for the current user, with the Windows build of the Assistant's engine. It is not signed, so Windows warns about an unknown publisher. The vault is in `%APPDATA%\Draft\Vault`.
 
-Checked under Wine: setup, and the unit tests of the vault, sync, agents, editor and exports as Windows code. The window has never run on Windows: Electron does not start under Wine here. The engine needs Microsoft's Visual C++ runtime; Draft says so when it is missing.
+Checked under Wine: setup, and the unit tests of the vault, sync, agents, editor and exports as Windows code. The window does not start under Wine, so `.github/workflows/desktop.yml` installs the setup program on a real Windows and drives the app there. The engine needs Microsoft's Visual C++ runtime; Draft says so when it is missing.
 
 ## Assistant
 
@@ -74,10 +74,14 @@ It runs LFM2.5, the same models as Draft for Mac, with llama.cpp on this compute
 
 ## Spelling
 
-Czech and English dictionaries come with Draft (`assets/dictionaries`), and nothing is fetched at start. Settings › Editor has the other languages; those are downloaded from Google after you agree.
+Czech and English dictionaries come with Draft (`assets/dictionaries`), and nothing is fetched at start. On Windows, correct Czech words can still be marked as wrong. Settings › Editor has the other languages; those are downloaded from Google after you agree.
 
-## Not here yet
+## Recovery
 
-- The Assistant in a window of its own, dictation and reading aloud.
+Settings › Recovery checks the vault for damaged or missing files, repairs what it safely can and undoes a repair. Every file a repair changes is first copied to the vault's `backups` folder. It also makes a backup archive: one `.zip` with a checksum for every file, in the Mac app's layout. When a vault cannot be opened, the start screen offers the same check.
+
+## Same as on the Mac
+
+What is still different is listed in [docs/PLATFORMS.md](../docs/PLATFORMS.md), together with the rule for changing both apps at once.
 
 Do not open one vault folder in two apps at the same time, and do not put the vault into a synced folder. Use sync instead.

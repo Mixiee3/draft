@@ -57,13 +57,33 @@ export async function exportFiles(win, vault, name, bundle) {
 }
 
 const TEXT_KINDS = {
-  markdown: { title: "Import Markdown or text", properties: ["openFile", "multiSelections"], filters: [{ name: "Markdown and text", extensions: ["md", "markdown", "txt"] }] },
   csv: { title: "Import CSV", properties: ["openFile"], filters: [{ name: "CSV", extensions: ["csv", "txt"] }] },
 };
 export async function pickText(win, kind) {
   if (!Object.hasOwn(TEXT_KINDS, kind)) throw new Error("Invalid argument");
   const files = await pick(win, TEXT_KINDS[kind]);
   return Promise.all(files.map(async (f) => ({ name: path.basename(f, path.extname(f)), text: await fs.readFile(f, "utf8") })));
+}
+
+const NOTE_TYPES = ["md", "markdown", "txt", "html", "htm", "opml", "json"], NOTE_LIMIT = 100 * 1024 * 1024;
+let importedFrom = []; // folders of the files picked last: a Draft export has its attachments beside it
+export async function pickNotes(win) {
+  const picked = await pick(win, { title: "Import notes", properties: ["openFile", "multiSelections"], filters: [{ name: "Notes", extensions: NOTE_TYPES }] });
+  importedFrom = [...new Set(picked.map((f) => path.dirname(f)))];
+  return Promise.all(picked.map(async (f) => {
+    if ((await fs.stat(f)).size > NOTE_LIMIT) throw new Error(`“${path.basename(f)}” is larger than 100 MB.`);
+    return { name: path.basename(f, path.extname(f)), type: path.extname(f).slice(1).toLowerCase(), text: await fs.readFile(f, "utf8") };
+  }));
+}
+/** Takes the named attachments in from the export's assets folder; returns how many are missing. A name is its content's checksum, so a wrong file can't pass as one. */
+export async function importAssets(vault, names) {
+  let missing = 0;
+  for (const name of new Set(names)) {
+    vault.assetPath(name); // refuses anything that is not an asset name
+    const found = (await Promise.all(importedFrom.map((dir) => fs.readFile(path.join(dir, "assets", name)).catch(() => null)))).find(Boolean);
+    if (!found || (await vault.putAsset(found, path.extname(name))) !== name) missing++;
+  }
+  return missing;
 }
 
 async function saveAs(win, name, ext) {

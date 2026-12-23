@@ -9,7 +9,7 @@ import { createFromTemplate, deleteTemplate } from "./actions/library.js";
 import { openDoc } from "./actions/tabs.js";
 import { Icon } from "./icons.jsx";
 import { cx } from "./widgets.jsx";
-import { Modal } from "./overlays.jsx";
+import { Modal } from "./modal.jsx";
 
 const ALL = "All";
 const close = () => setState({ overlay: null });

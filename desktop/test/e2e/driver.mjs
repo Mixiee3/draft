@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const MODIFIER = { alt: 1, ctrl: 2, shift: 8 };
+// Windows stops drawing a window that another one covers, and the tests open several at once.
+const ALWAYS_DRAW = ["--disable-features=CalculateNativeWinOcclusion", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
 const VK = { Enter: 13, Tab: 9, Escape: 27, Backspace: 8, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, End: 35, Home: 36 };
 const CODE = { "[": "BracketLeft", "]": "BracketRight", "\\": "Backslash", ",": "Comma" };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,7 +50,7 @@ async function connect(url, problems = []) {
 export async function launch({ dir = mkdtempSync(path.join(os.tmpdir(), "draft-e2e-")), extraEnv = {}, program = process.env.ELECTRON, args = [], ready = ".window" } = {}) {
   const port = await freePort(), inspect = await freePort();
   const env = { ...process.env, DRAFT_DATA_DIR: path.join(dir, "vault"), DRAFT_PROFILE_DIR: path.join(dir, "profile"), DRAFT_MODELS_DIR: path.join(dir, "models"), DRAFT_NO_WELCOME: "1", ...extraEnv };
-  const app = spawn(program ?? "electron43", [...(program ? [] : [ROOT]), ...args, "--ozone-platform=headless", `--inspect=${inspect}`, `--remote-debugging-port=${port}`], { env, stdio: "ignore" });
+  const app = spawn(program ?? "electron43", [...(program ? [] : [ROOT]), ...args, "--ozone-platform=headless", ...ALWAYS_DRAW, `--inspect=${inspect}`, `--remote-debugging-port=${port}`], { env, stdio: "ignore" });
   const exited = new Promise((ok) => app.once("exit", ok));
   const target = (p, type) => until(`debugger on ${p}`, async () => (await (await fetch(`http://127.0.0.1:${p}/json`)).json()).find((t) => t.type === type), 12_000);
   const problems = [];

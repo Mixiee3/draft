@@ -11,6 +11,7 @@ import * as files from "./files.mjs";
 import { agentCalls } from "./agents.mjs";
 import { assistantCalls } from "./assistant.mjs";
 import { prepareDictionaries, spellingCalls, watchTextMenu } from "./spelling.mjs";
+import { recoveryCalls } from "./recovery.mjs";
 import { syncCalls } from "./sync.mjs";
 import { standalone } from "./standalone.mjs";
 
@@ -165,6 +166,10 @@ const calls = {
   exportSite: (name, pages) => files.exportSite(win, { vault, dist: DIST }, str(name), obj(pages)),
   ...syncCalls({ vault, dir: path.join(app.getPath("userData"), "sync"), window: () => win, companion: path.join(DIST, "draft-sync.mjs") }),
   ...agentCalls({ vault, server: path.join(DIST, "draft-mcp.mjs") }),
+  ...recoveryCalls({ vault, window: () => win, version: () => app.getVersion(), syncDir: path.join(app.getPath("userData"), "sync") }),
+  pickNotes: () => files.pickNotes(win),
+  importAssets: (names) => files.importAssets(vault, obj(names)),
+  reload: () => win.webContents.reload(),
   windowAction: (name) => { if (!Object.hasOwn(windowActions, name)) throw new Error("Invalid argument"); windowActions[name](); },
   setTheme: (theme) => { nativeTheme.themeSource = ["light", "dark"].includes(theme) ? theme : "system"; return nativeTheme.shouldUseDarkColors; },
   notify: (title, body) => { if (Notification.isSupported()) new Notification({ title: str(title), body: str(body), icon: path.join(ROOT, "assets/icon.png") }).show(); },

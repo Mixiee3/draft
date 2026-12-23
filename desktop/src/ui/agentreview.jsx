@@ -7,7 +7,7 @@ import { sameJSON } from "../core/json.js";
 import { descendants, titleOf } from "../core/library.js";
 import { resolveStyle } from "../core/styles.js";
 import { accept, decideLater, partsOf, previewOf, reject } from "./actions/agents.js";
-import { Modal } from "./overlays.jsx";
+import { Modal } from "./modal.jsx";
 import { getState } from "./store.js";
 import { cx, StyleThumb } from "./widgets.jsx";
 

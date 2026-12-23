@@ -79,6 +79,8 @@ export class DraftEditor {
         Enter: chainCommands(leaveBlocks, leaveCode, newlineInCode, T.enterInList, createParagraphNear, liftEmptyBlock, splitBlock),
         ArrowUp: stepBlocks(-1), ArrowDown: stepBlocks(1), "Shift-ArrowUp": stepBlocks(-1, true), "Shift-ArrowDown": stepBlocks(1, true), Delete: ifBlocks(T.deleteBlocks),
         Backspace: chainCommands(ifBlocks(T.deleteBlocks), undoInputRule, T.backspaceAtStart), Tab: chainCommands(T.nextCell(1), T.indent, codeTab, swallow),
+        "Mod-Alt-Shift-ArrowUp": T.tableEdit("rowUp"), "Mod-Alt-Shift-ArrowDown": T.tableEdit("rowDown"), "Mod-Alt-Shift-ArrowLeft": T.tableEdit("colPrev"), "Mod-Alt-Shift-ArrowRight": T.tableEdit("colNext"),
+        "Mod-Alt-ArrowDown": T.tableEdit("rowBelow"), "Mod-Alt-ArrowRight": T.tableEdit("colRight"),
         "Shift-Tab": chainCommands(T.nextCell(-1), T.outdent, swallow), Escape: toggleBlockSelection,
       }),
       keymap(baseKeymap), history({ newGroupDelay: 600 }), dropCursor({ color: "var(--accent)", width: 2 }), gapCursor(),

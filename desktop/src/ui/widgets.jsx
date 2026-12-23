@@ -77,9 +77,9 @@ export function Popover({ rect, close, className, label, children }) {
 export function CommitInput({ value, onCommit, ...rest }) {
   const ref = useRef(null);
   useLayoutEffect(() => { ref.current.value = value; }, [value]);
-  const commit = () => { const text = ref.current.value; if (text !== value && onCommit(text) === false) ref.current.value = value; };
-  const keys = (e) => { if (e.key === "Enter") { e.preventDefault(); commit(); } if (e.key === "Escape") ref.current.value = value; };
-  return <input ref={ref} defaultValue={value} onBlur={commit} onKeyDown={keys} {...rest} />;
+  const commit = (field) => { const text = field.value; if (text !== value && onCommit(text) === false) field.value = value; }; // the field may be on its way out
+  const keys = (e) => { if (e.key === "Enter") { e.preventDefault(); commit(e.currentTarget); } if (e.key === "Escape") e.currentTarget.value = value; };
+  return <input ref={ref} defaultValue={value} onBlur={(e) => commit(e.currentTarget)} onKeyDown={keys} {...rest} />;
 }
 
 /** A backdrop drawn once per size: typing and scrolling never redraw it. */

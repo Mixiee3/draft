@@ -1,6 +1,7 @@
 // ProseMirror schema for Draft documents (docs/FORMAT.md, "Nodes" and "Marks").
 // toDOM is used three times: in the editor, on the clipboard and in HTML/PDF exports.
 import { Schema } from "prosemirror-model";
+import { sizeText } from "../core/text.js";
 
 // Attributes any block may carry. Everything else a document holds stays in `_x` (see adapter.js).
 const blockAttrs = ["id", "blockColor", "decoration", "textAlign", "align", "font", "variant"];
@@ -35,13 +36,6 @@ function imageDOM(n) {
   const style = `width:${Math.round(Math.min(1, Math.max(0.15, width || 1)) * 100)}%`;
   return ["figure", { class: `al-${plainName(n.attrs.align ?? "center")}` }, ["div", { class: "d-image-box", style }, ["img", { src: url, alt: alt ?? "", draggable: "false" }], ["span", { class: "d-resize" }]],
     ...(caption ? [["figcaption", caption]] : [])];
-}
-
-export function sizeText(bytes) {
-  if (!Number.isFinite(bytes)) return "";
-  const units = ["bytes", "KB", "MB", "GB"];
-  const i = bytes < 1000 ? 0 : Math.min(3, Math.floor(Math.log10(bytes) / 3));
-  return `${i ? (bytes / 1000 ** i).toFixed(1).replace(/\.0$/, "") : bytes} ${units[i]}`;
 }
 
 export const nodes = {

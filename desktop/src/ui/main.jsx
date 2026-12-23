@@ -13,18 +13,21 @@ import { purgeExpired } from "./actions/library.js";
 import { watchAgents } from "./actions/agents.js";
 import { watchAssistant } from "./actions/assistant.js";
 import { applySpelling, showTextMenu } from "./actions/spelling.js";
+import { watchReminders } from "./actions/reminders.js";
 import { watchSync } from "./actions/sync.js";
 import { activeView } from "./actions/tabs.js";
 import { getState, setState, useStore } from "./store.js";
 import { handleShortcut } from "./shortcuts.js";
 import { applyTheme } from "./theme.js";
+import { Overlays } from "./overlays.jsx";
 import { App, WindowControls } from "./shell.jsx";
+import { tellAfterReload, VaultCheck } from "./views/settings-recovery.jsx";
 
 const api = window.draft;
 const FALLBACK_ACCENT = "#5b6cf0";
 
 function StartError({ message, dir }) {
-  return <div className="window no-rail"><div className="main"><div className="tabstrip"><WindowControls /><div className="drag" /></div><div className="start-error"><h1>Draft could not open your vault</h1><p>{message}</p><p>Folder: {dir}. Nothing was changed. Earlier copies are in its “backups” folder.</p><button type="button" className="button" onClick={() => attempt("Could not open the folder", api.revealVault)}>Show Vault Folder</button></div></div></div>;
+  return <div className="window no-rail"><div className="main"><div className="tabstrip"><WindowControls /><div className="drag" /></div><div className="start-error"><h1>Draft could not open your vault</h1><p>{message}</p><p>Folder: {dir}. Nothing was changed. Earlier copies are in its “backups” folder.</p><button type="button" className="button" onClick={() => attempt("Could not open the folder", api.revealVault)}>Show Vault Folder</button><VaultCheck /></div><Overlays /></div></div>;
 }
 
 function Root() {
@@ -51,11 +54,13 @@ async function start() {
     watchAgents();
     watchAssistant();
     applySpelling();
+    watchReminders();
     if (info.isNew) setState({ overlay: { kind: "welcome" } });
   }
   addEventListener("resize", () => setState({ width: innerWidth }));
   // A file dropped outside the page must not replace the app.
   for (const type of ["dragover", "drop"]) addEventListener(type, (e) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); });
   render(<Root />, document.getElementById("app"));
+  tellAfterReload();
 }
 start().catch((e) => { console.error(e); setState({ error: e.message }); render(<Root />, document.getElementById("app")); });

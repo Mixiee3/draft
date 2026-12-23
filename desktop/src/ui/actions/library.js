@@ -251,9 +251,3 @@ export const setOverride = (id, patch) => setAppearance(id, (a) => {
   const overrides = Object.fromEntries(Object.entries({ ...a.overrides, ...patch }).filter(([, v]) => v != null));
   return { ...a, overrides };
 });
-
-export const importMarkdown = (parse) => attempt("Could not import", async () => {
-  const files = writable() ? await api.pickText("markdown") : null;
-  for (const f of files ?? []) createDoc({ ...parse(f.text, f.name), open: files.length === 1 });
-  if (files?.length > 1) { toast(`${files.length} documents imported`); openView(ALL_VIEW); }
-});

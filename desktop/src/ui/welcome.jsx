@@ -4,7 +4,7 @@ import * as A from "./actions/assistant.js";
 import { setSettings } from "./actions/save.js";
 import { openView } from "./actions/tabs.js";
 import { Progress, sizeOf } from "./assistant.jsx";
-import { Modal } from "./overlays.jsx";
+import { Modal } from "./modal.jsx";
 import { setState, useSettings, useStore } from "./store.js";
 import { Segmented } from "./widgets.jsx";
 
