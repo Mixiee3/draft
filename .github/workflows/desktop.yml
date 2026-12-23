@@ -25,8 +25,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - name: Install Wine, which the setup program's uninstaller is made with
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends wine wine32:i386 wine64 > /dev/null
+          wineboot -i
+        env: { WINEDEBUG: "-all" }
       - run: npm ci
       - run: npm run dist:win
+        env: { WINEDEBUG: "-all" }
       - uses: actions/upload-artifact@v4
         with: { name: setup, path: desktop/release/Draft-Setup-*.exe, if-no-files-found: error }
   windows:
