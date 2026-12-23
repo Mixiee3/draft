@@ -1,4 +1,4 @@
-# Draft for Linux and Windows (desktop/). On Windows the setup program is built, installed and the installed app is driven.
+# Draft for Linux and Windows (desktop/). The setup program is installed on Windows and the installed app is driven.
 name: Desktop
 on:
   push: { branches: [main], paths: ["desktop/**", ".github/workflows/desktop.yml"] }
@@ -17,7 +17,20 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+  # Built on Linux, like the released setup file: makensis gets a broken command line on Windows.
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: npm ci
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with: { name: setup, path: desktop/release/Draft-Setup-*.exe, if-no-files-found: error }
   windows:
+    needs: setup
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -25,8 +38,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
       - run: npm ci
+      - run: npm run build
       - run: npm test
-      - run: npm run dist:win
+      - uses: actions/download-artifact@v4
+        with: { name: setup, path: desktop/release }
       - name: Install with the setup program
         shell: pwsh
         run: |
@@ -46,7 +61,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows
+          name: screenshots
           path: |
             desktop/shots/*.png
-            desktop/release/Draft-Setup-*.exe
