@@ -1,0 +1,115 @@
+{
+  "name": "draft-desktop",
+  "productName": "Draft",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Draft for Linux and Windows: local-first notes in the same vault format as Draft for macOS.",
+  "license": "AGPL-3.0-only",
+  "author": "Draft contributors",
+  "type": "module",
+  "main": "electron/start.mjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron43 .",
+    "test": "node --test \"test/*.test.js\"",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/core/**\" --test-coverage-include=\"src/editor/{adapter,schema,ids,commands,inputrules}.js\" --test-coverage-include=\"electron/{engine,models}.mjs\" \"test/*.test.js\"",
+    "engine": "node scripts/fetch-engine.mjs",
+    "dist": "node scripts/fetch-engine.mjs && node build.mjs && electron-builder --linux --publish never",
+    "e2e": "node build.mjs && node --test \"test/e2e/*.e2e.js\"",
+    "dist:win": "node scripts/fetch-engine.mjs --win && node build.mjs && electron-builder --win --publish never",
+    "test:installer": "node --test \"test/release/*.test.js\"",
+    "install:user": "node scripts/install-user.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "lucide-preact": "^1.95.0",
+    "preact": "^11.3.0",
+    "prosemirror-commands": "^1.7.3",
+    "prosemirror-dropcursor": "^1.8.4",
+    "prosemirror-gapcursor": "^1.4.1",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-inputrules": "^1.7.0",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.26.0",
+    "prosemirror-schema-list": "^1.6.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.13.1",
+    "prosemirror-view": "^1.45.0"
+  },
+  "desktopName": "draft.desktop",
+  "homepage": "https://github.com/Mixiee3/draft",
+  "build": {
+    "appId": "app.draft.desktop",
+    "productName": "Draft",
+    "electronVersion": "43.8.9",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "!dist/licenses/**",
+      "electron/**",
+      "src/core/**",
+      "assets/icon.png",
+      "assets/dictionaries/**",
+      "LICENSE",
+      "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/licenses",
+        "to": "licenses"
+      }
+    ],
+    "linux": {
+      "extraResources": [
+        {
+          "from": "vendor/engine",
+          "to": "engine"
+        }
+      ],
+      "target": [
+        "AppImage"
+      ],
+      "icon": "assets/icon.png",
+      "category": "Office",
+      "executableName": "draft",
+      "maintainer": "Draft contributors",
+      "synopsis": "Local-first notes"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.png",
+      "extraResources": [
+        {
+          "from": "vendor/engine-win",
+          "to": "engine"
+        }
+      ]
+    },
+    "toolsets": {
+      "appimage": "1.0.3",
+      "nsis": "1.2.1",
+      "winCodeSign": "1.1.0"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Draft-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false,
+      "include": "scripts/installer.nsh"
+    },
+    "appImage": {
+      "artifactName": "Draft-Installer-${version}.${ext}"
+    }
+  }
+}

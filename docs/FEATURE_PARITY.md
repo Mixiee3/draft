@@ -10,7 +10,7 @@ content). `?` = reference behavior not confirmed by evidence; not a parity targe
 **Status** — `missing` · `partial` (gaps named) · `working` (implemented and exercised in the running
 app or screenshots) · `verified` (covered by `swift test` or `scripts/smoke.sh`).
 
-Platform: all statuses are for the native macOS app. Windows: see §22.
+Platform: all statuses are for the native macOS app. How the Linux and Windows app compares: [PLATFORMS.md](PLATFORMS.md).
 
 Last updated: v0.10 (v1.0 groundwork) — 2026‑11‑13.
 

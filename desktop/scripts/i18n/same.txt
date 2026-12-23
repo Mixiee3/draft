@@ -1,0 +1,22 @@
+# Texts that are the same in every language, one per line.
+Claude Code
+Codex
+Draft %@
+Draft %@ · %@
+OpenAI API
+NFC
+NFD
+UTC
+GB
+KB
+MB
+%@ GB
+%@ MB
+CC %@
+NewerSchemaError
+head > title
+s were
+inset 0 0 0 1.5px %@
+claude mcp add draft --scope user -e %@ -- %@
+codex mcp add draft --env %@ -- %@
+XXXXX-XXXXX-…
