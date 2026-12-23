@@ -144,23 +144,25 @@ struct DraftCommands: Commands {
             Button("List") { model.setSettings { $0.libraryView = .list } }.keyboardShortcut("3", modifiers: [.command, .control])
             Divider()
         }
-        CommandGroup(replacing: .help) {
-            Button("Keyboard Shortcuts") { model.shortcutsSheet = true }.keyboardShortcut("/")
-            Divider()
-            Button("Show Welcome…") { model.showWelcome() }
-            Button("Take the Tour") { model.startTour() }
-        }
-        CommandGroup(after: .appInfo) {
-            Button("Check for Updates…") { model.updates.sheet = true; Task { await model.updates.check(manual: true, settings: model.library.settings) } }
-        }
-        CommandGroup(replacing: .help) {
-            Button("Draft Help") { model.showSettings("help") }.keyboardShortcut("?", modifiers: [.command])
-            Button("Report a Problem…") { model.reportProblem = true }
-            Divider()
-            Button("Restart in Safe Mode") { model.relaunchInSafeMode() }
-        }
-        CommandGroup(replacing: .appSettings) {
-            Button("Settings…") { model.openView(ViewRef(kind: "settings", section: "appearance")) }.keyboardShortcut(",")
+        Group { // a builder takes at most ten
+            CommandGroup(replacing: .help) {
+                Button("Keyboard Shortcuts") { model.shortcutsSheet = true }.keyboardShortcut("/")
+                Divider()
+                Button("Show Welcome…") { model.showWelcome() }
+                Button("Take the Tour") { model.startTour() }
+            }
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { model.updates.sheet = true; Task { await model.updates.check(manual: true, settings: model.library.settings) } }
+            }
+            CommandGroup(replacing: .help) {
+                Button("Draft Help") { model.showSettings("help") }.keyboardShortcut("?", modifiers: [.command])
+                Button("Report a Problem…") { model.reportProblem = true }
+                Divider()
+                Button("Restart in Safe Mode") { model.relaunchInSafeMode() }
+            }
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { model.openView(ViewRef(kind: "settings", section: "appearance")) }.keyboardShortcut(",")
+            }
         }
     }
 
