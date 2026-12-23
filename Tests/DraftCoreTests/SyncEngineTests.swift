@@ -198,6 +198,23 @@ final class SyncEngineTests: XCTestCase {
         for c in [one, two] { XCTAssertEqual(try c.texts("d_1"), ["one", "two"], c.name) }
     }
 
+    func testWhatCountsAsChangedMeanwhile() throws {
+        var old = Library.empty()
+        old.docs["d_1"] = DocMeta(id: "d_1", title: "A")
+        old.folders = [Folder(id: "f_1", name: "Work", spaceId: old.space.id)]
+        var new = old
+        new.docs["d_1"]?.viewedAt = 5
+        new.docs["d_1"]?.words = 9
+        new.settings.theme = "dark"
+        for key in ["doc:d_1", "folder:f_1", "space:\(old.space.id)", "doc:d_none"] { XCTAssertFalse(new.changed(key, since: old), key) }
+        new.docs["d_1"]?.template = "x"
+        new.folders[0].name = "Home"
+        new.settings.dayStartHour = 5
+        for key in ["doc:d_1", "folder:f_1", "space:\(old.space.id)"] { XCTAssertTrue(new.changed(key, since: old), key) }
+        new.docs["d_1"] = nil
+        XCTAssertTrue(new.changed("doc:d_1", since: old), "deleted")
+    }
+
     func testCirclesAndTwoNotesForOneDayAreUntangledTheSameWay() throws {
         let (one, two) = try pair()
         for id in ["d_1", "d_2"] { try one.add(id, id, [a]) }

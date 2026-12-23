@@ -204,7 +204,36 @@ public extension Library {
         lib.space.id = to(space.id)
         for i in lib.spaces.indices { lib.spaces[i].id = to(lib.spaces[i].id) }
         for i in lib.folders.indices { lib.folders[i].spaceId = to(lib.folders[i].spaceId) }
-        for id in lib.docs.keys { lib.docs[id]?.spaceId = to(lib.docs[id]?.spaceId) }
+        for (id, m) in docs { lib.docs[id]?.spaceId = to(m.spaceId) }
         return lib
+    }
+
+    /// Whether an entry differs from what it was in `old`, not counting what stays on this computer.
+    func changed(_ key: String, since old: Library) -> Bool {
+        let (kind, id) = SyncEntities.split(key)
+        switch kind {
+        case "doc": return shared(id) != old.shared(id)
+        case "folder": return folders.first { $0.id == id } != old.folders.first { $0.id == id }
+        case "style": return userStyles.first { $0.id == id } != old.userStyles.first { $0.id == id }
+        default:
+            let a = sharedSpace(id), b = old.sharedSpace(id)
+            return a?.name != b?.name || a?.settings != b?.settings
+        }
+    }
+
+    /// A document's half without the fields that stay on this computer (see `localMeta`).
+    private func shared(_ id: String) -> DocMeta? {
+        guard var m = docs[id] else { return nil }
+        (m.title, m.excerpt, m.searchText, m.tint, m.styleId) = ("", "", "", "", "")
+        (m.updatedAt, m.viewedAt, m.words, m.blocks) = (0, 0, 0, 0)
+        return m
+    }
+
+    private func sharedSpace(_ id: String) -> (name: String, settings: SpaceSettings)? {
+        guard let s = spaces.first(where: { $0.id == id }) else { return nil }
+        var own = id == space.id ? settings.spaceScoped : s.settings ?? SpaceSettings()
+        own.theme = nil
+        own.accent = nil
+        return (id == space.id ? space.name : s.name, own)
     }
 }
