@@ -14,6 +14,7 @@ import * as files from "./files.mjs";
 import { agentCalls } from "./agents.mjs";
 import { assistantCalls } from "./assistant.mjs";
 import { prepareDictionaries, spellingCalls, watchTextMenu } from "./spelling.mjs";
+import { onlineCalls } from "./online.mjs";
 import { recoveryCalls } from "./recovery.mjs";
 import { syncCalls } from "./sync.mjs";
 import { updateCalls } from "./updates.mjs";
@@ -198,6 +199,7 @@ const calls = {
   ...syncCalls({ vault, dir: syncDir, window: () => win, companion: path.join(DIST, "draft-sync.mjs") }),
   ...agentCalls({ vault, server: path.join(DIST, "draft-mcp.mjs") }),
   ...recoveryCalls({ vault, window: () => win, version: () => app.getVersion(), syncDir }),
+  ...onlineCalls(),
   ...support?.calls,
   ...(isFirst ? updateCalls({ window: () => win, version: () => app.getVersion(), log: support.log }) : {}),
   // A program outside cannot open a file inside the app's own archive.

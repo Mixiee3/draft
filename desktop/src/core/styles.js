@@ -5,7 +5,7 @@ import { contrast, mix, rgb, toHex } from "./color.js";
 const PAPER_DARK = {
   backdrop: { kind: "solid", color: "#19191b" }, pageColor: "#232325", textColor: "#e7e4de", shellTint: "#1f1f21",
 };
-const MAX_STOPS = 8;
+export const MAX_STOPS = 8;
 
 export function allStyles(userStyles = []) {
   const mine = [...userStyles].sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || a.createdAt - b.createdAt);
@@ -64,6 +64,14 @@ export function removeStop(b, i) {
 
 export function updateStop(b, i, patch) {
   return withStops(b, colorStops(b).map((s, k) => (k === i ? { ...s, ...patch } : s)));
+}
+
+/** Colours change places; every position stays where it was. */
+export function moveStop(b, i, by) {
+  const s = colorStops(b), j = i + by;
+  if (!s[i] || !s[j]) return b;
+  const at = (k, from) => { const { at: _at, ...look } = s[from]; return { ...look, at: s[k].at }; };
+  return withStops(b, s.map((x, k) => (k === i ? at(i, j) : k === j ? at(j, i) : x)));
 }
 
 export function stopContrast(b) {

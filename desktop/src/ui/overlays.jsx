@@ -15,6 +15,7 @@ import { styleMenu } from "./actions/styles.js";
 import { openDoc } from "./actions/tabs.js";
 import { ImportPreview, Present, ShortcutsSheet } from "./sheets.jsx";
 import { Modal } from "./modal.jsx";
+import { CoverCrop } from "./covercrop.jsx";
 import { SketchSheet } from "./sketch.jsx";
 import { TemplatePicker } from "./templates.jsx";
 import { ReportSheet } from "./report.jsx";
@@ -131,7 +132,7 @@ function ImageView({ attrs }) {
   return <div className="shade lightbox" onClick={closeOverlay}><img src={attrs.assetId ? assetURL(attrs.assetId) : attrs.src} alt={attrs.alt ?? ""} /><IconButton icon="close" label="Close" onClick={closeOverlay} /></div>;
 }
 
-const OVERLAYS = { quickOpen: QuickOpen, styles: StyleGallery, history: Versions, image: ImageView, sketch: SketchSheet, templates: TemplatePicker, agent: AgentReview, assistantConsent: AssistantConsent, assistantPreview: AssistantPreview, welcome: Welcome, whatsNew: WhatsNew, report: ReportSheet, update: UpdateSheet, present: Present, shortcuts: ShortcutsSheet, import: ImportPreview };
+const OVERLAYS = { coverCrop: CoverCrop, quickOpen: QuickOpen, styles: StyleGallery, history: Versions, image: ImageView, sketch: SketchSheet, templates: TemplatePicker, agent: AgentReview, assistantConsent: AssistantConsent, assistantPreview: AssistantPreview, welcome: Welcome, whatsNew: WhatsNew, report: ReportSheet, update: UpdateSheet, present: Present, shortcuts: ShortcutsSheet, import: ImportPreview };
 export function Overlays() {
   const overlay = useStore((s) => s.overlay), dialog = useStore((s) => s.dialog), menu = useStore((s) => s.menu), toast = useStore((s) => s.toast);
   const View = overlay && OVERLAYS[overlay.kind];

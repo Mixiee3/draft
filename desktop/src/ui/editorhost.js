@@ -5,7 +5,7 @@ import { parseDraftURL } from "../core/vaultindex.js";
 import { getState, setState } from "./store.js";
 import { attempt, openMenu, toast } from "./actions/feedback.js";
 import { createChildPage, createDoc } from "./actions/library.js";
-import { editorChanged, ensureDoc, setLibrary } from "./actions/save.js";
+import { changeDoc, editorChanged, ensureDoc, setLibrary } from "./actions/save.js";
 import { openDoc, openDocFrom, openView } from "./actions/tabs.js";
 import { trashDoc } from "../core/library.js";
 
@@ -32,7 +32,7 @@ export function makeHost(id, { look, scroller }) {
   return {
     readOnly: () => !!getState().readOnly,
     look, toast, storeFile,
-    onUpdate(_editor, docChanged) { if (docChanged) editorChanged(); setState((s) => ({ editorTick: s.editorTick + 1 })); },
+    onUpdate(editor, docChanged) { if (docChanged) { editorChanged(); if (editor.look !== getState().docs[id]?.appearance) changeDoc(id, { appearance: editor.look }); } setState((s) => ({ editorTick: s.editorTick + 1 })); },
     onSuggest: (suggest) => setState({ suggest }),
     onSuggestKey: (event) => suggestKeys.handle?.(event) ?? false,
     tagRules: () => settings().tagRules, tagColor: (t) => tagColor(t, settings()),
@@ -53,6 +53,10 @@ export function makeHost(id, { look, scroller }) {
     discardPage: (docId) => setLibrary((l) => trashDoc(l, docId)),
     copyLink(blockId) { api.copy(`draft://open?doc=${encodeURIComponent(id)}&block=${encodeURIComponent(blockId)}`); toast("Link copied"); },
     pageInfo: (docId) => { const m = getState().library.docs[docId]; return m && m.deletedAt == null ? m : null; },
+    /** Where a gallery card's picture comes from; null without a cover. */
+    pageCover: async (docId) => (await ensureDoc(docId).catch(() => null))?.appearance.cover ?? null,
+    wantsLinkPreviews: () => settings().linkPreviews === true,
+    linkPreview: (url) => api.linkPreview(url).catch((e) => { console.warn("No link preview:", e.message); return null; }),
     openLink: () => setState({ linkEditor: true }),
     scrollToCursor() {
       const box = scroller(), view = this.view?.();

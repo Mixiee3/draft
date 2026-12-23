@@ -39,7 +39,8 @@ function imageDOM(n) {
 }
 
 export const nodes = {
-  doc: { content: "block*", attrs: { _x: { default: null }, _s: { default: null } } },
+  // `_look` is the page's appearance: held here only so that Undo covers it, never saved with the text.
+  doc: { content: "block*", attrs: { _look: { default: null }, _x: { default: null }, _s: { default: null } } },
   paragraph: { group: "block", content: "inline*", attrs: attrs(), parseDOM: [{ tag: "p" }], toDOM: (n) => ["p", look(n), 0] },
   heading: {
     group: "block", content: "inline*", defining: true, attrs: attrs("level"),

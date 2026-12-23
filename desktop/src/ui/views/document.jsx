@@ -8,13 +8,13 @@ import { DraftEditor } from "../../editor/editor.js";
 import { assetURL } from "../../editor/schema.js";
 import { getState, setState, useSettings, useStore } from "../store.js";
 import { attempt, openMenu } from "../actions/feedback.js";
-import { openDaily, todayKey } from "../actions/library.js";
+import { cropCover, openDaily, setCover, todayKey } from "../actions/library.js";
 import { activeEditor, changeDoc, ensureDoc, flushDocs, setActiveEditor } from "../actions/save.js";
 import { goBack, openDoc, openView } from "../actions/tabs.js";
 import { moveItems } from "../menus.js";
 import { makeHost } from "../editorhost.js";
 import { Icon } from "../icons.jsx";
-import { Backdrop, cx } from "../widgets.jsx";
+import { Backdrop, cx, IconButton } from "../widgets.jsx";
 import { ImageBar } from "../imagebar.jsx";
 import { insertMenu, SelectionToolbar, SuggestMenu, TableBar, BlockBar, BlockHandle } from "../toolbar.jsx";
 import { FormatPanel } from "../panels/format.jsx";
@@ -42,12 +42,12 @@ function Title({ id, title, onEnter }) {
   return <textarea ref={ref} className="doc-title" rows={1} value={title} placeholder="Untitled" aria-label="Document title" readOnly={!!getState().readOnly} onInput={(e) => changeDoc(id, { title: e.currentTarget.value.replace(/\s*\n\s*/g, " ") })} onKeyDown={keys} />;
 }
 
-function Cover({ cover }) {
+function Cover({ id, cover }) {
   const { crop, focalY = 0.5, assetId } = cover;
   const [ratio, setRatio] = useState(null);
   const shown = crop && ratio ? (crop.w * ratio) / crop.h : 3;
   const style = crop ? { width: `${100 / crop.w}%`, marginLeft: `${(-crop.x / crop.w) * 100}%`, transform: `translateY(${-crop.y * 100}%)`, height: "auto" } : { width: "100%", height: "100%", objectFit: "cover", objectPosition: `50% ${focalY * 100}%` };
-  return <div className="cover" style={{ aspectRatio: String(shown) }}><img src={assetURL(assetId)} alt="" style={style} onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} /></div>;
+  return <div className="cover" style={{ aspectRatio: String(shown) }}><img src={assetURL(assetId)} alt="" style={style} onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} />{!getState().readOnly && <div className="cover-tools"><IconButton icon="pencil" label="Edit cover" onClick={() => cropCover(id)} /><IconButton icon="close" label="Remove cover" onClick={() => setCover(id, null)} /></div>}</div>;
 }
 
 function Breadcrumb({ id }) {
@@ -96,12 +96,13 @@ function useEditor({ id, doc, look, mount, scroller }) {
   lookRef.current = look;
   useLayoutEffect(() => {
     const kept = undoStates.get(id);
-    const host = makeHost(id, { look: () => ({ accent: lookRef.current.accent, text: lookRef.current.textColor, page: lookRef.current.pageColor }), scroller });
-    const made = new DraftEditor({ mount: mount.current, content: getState().docs[id].content, host, saved: kept?.content === getState().docs[id].content ? kept.state : null });
+    const host = makeHost(id, { look: () => ({ accent: lookRef.current.accent, text: lookRef.current.textColor, page: lookRef.current.pageColor, plain: lookRef.current.plain }), scroller });
+    const made = new DraftEditor({ mount: mount.current, content: getState().docs[id].content, look: getState().docs[id].appearance, host, saved: kept?.content === getState().docs[id].content ? kept.state : null });
     host.view = () => made.view;
     host.editor = () => made;
     const entry = { id, editor: made, dirty: false, content: getState().docs[id].content };
     setActiveEditor(entry);
+    made.syncLook(getState().docs[id].appearance); // undo states can be older
     setEditor(made);
     return () => {
       if (entry.dirty) flushDocs();
@@ -117,7 +118,8 @@ function useEditor({ id, doc, look, mount, scroller }) {
     const entry = activeEditor();
     if (entry?.id === id && !entry.dirty && entry.content !== doc.content) setVersion((v) => v + 1);
   }, [doc.content]);
-  useEffect(() => { editor?.redraw(); }, [editor, look.accent, look.textColor, look.pageColor]);
+  useEffect(() => { if (activeEditor()?.editor === editor) editor?.syncLook(doc.appearance); }, [doc.appearance]);
+  useEffect(() => { editor?.redraw(); }, [editor, look.accent, look.textColor, look.pageColor, look.plain]);
   return editor;
 }
 
@@ -135,9 +137,18 @@ function useFocusBlock(id, editor) {
   }, [editor, target]);
 }
 
+const contrastQuery = matchMedia("(prefers-contrast: more)");
+/** Whether the system asks for more contrast, followed while the page is open. */
+function useMoreContrast() {
+  const [more, setMore] = useState(contrastQuery.matches);
+  useEffect(() => { const change = () => setMore(contrastQuery.matches); change(); contrastQuery.addEventListener("change", change); return () => contrastQuery.removeEventListener("change", change); }, []);
+  return more;
+}
+
 function Page({ id, doc }) {
   const settings = useSettings(), dark = useStore((s) => s.dark), userStyles = useStore((s) => s.library.userStyles), panel = useStore((s) => s.panel);
-  const look = useMemo(() => styleForDisplay(doc.appearance, { dark: dark && settings.paperFollowsAppearance, userStyles }), [doc.appearance, dark, settings.paperFollowsAppearance, userStyles]);
+  const plain = useMoreContrast() && settings.simplifyEffectsWithIncreaseContrast;
+  const look = useMemo(() => ({ ...styleForDisplay(doc.appearance, { dark: dark && settings.paperFollowsAppearance, userStyles }), plain }), [plain, doc.appearance, dark, settings.paperFollowsAppearance, userStyles]);
   const mount = useRef(null), scroller = useRef(null);
   const editor = useEditor({ id, doc, look, mount, scroller: () => scroller.current });
   useFocusBlock(id, editor);
@@ -153,8 +164,8 @@ function Page({ id, doc }) {
     <div className={cx("doc", PanelView && "with-panel")} style={pageVars(look, pageDark)}>
       <Backdrop backdrop={look.backdrop} />
       <div className="doc-scroll" ref={scroller} onScroll={(e) => scrolls.set(id, e.currentTarget.scrollTop)}>
-        <article className={pageClass(look, settings)} onMouseDown={clickBelow}>
-          {doc.appearance.cover?.assetId && <Cover cover={doc.appearance.cover} />}
+        <article className={cx(pageClass(look, settings), plain && "plain")} onMouseDown={clickBelow}>
+          {doc.appearance.cover?.assetId && <Cover id={id} cover={doc.appearance.cover} />}
           <div className="page-body">
             <Title id={id} title={doc.title} onEnter={() => editor?.focus("start")} />
             <div className="title-rule" />

@@ -1,9 +1,10 @@
 // Node views for blocks that show live or interactive content: images, nested pages and collections.
 import { activeViewOf, collectionOf, display, rowsOf, visibleFields } from "../core/collections.js";
 import { effectCss } from "../core/effects.js";
+import { aspectOf, effectiveCrop } from "../core/cover.js";
 import { drawSketch, sketchOf } from "../core/sketch.js";
 import { isDark } from "../core/color.js";
-import { safeColor, schema } from "./schema.js";
+import { assetURL, safeColor, schema } from "./schema.js";
 import { DOMSerializer } from "prosemirror-model";
 
 const MIN_WIDTH = 0.15, PREVIEW_ROWS = 8, SKETCH_SCALE = 2;
@@ -60,17 +61,30 @@ class ImageView extends AtomView {
   stopEvent(e) { return e.target instanceof Element && !!e.target.closest(".d-resize"); }
 }
 
+/** The cropped part of a cover, filling `box` like a photo. */
+async function fillWithCover(box, cover) {
+  const img = el("img", { src: assetURL(cover.assetId), alt: "", draggable: false });
+  if (!(await img.decode().then(() => true, () => false))) return; // the letter stays
+  const aspect = img.naturalWidth / img.naturalHeight, c = effectiveCrop(cover, aspect), shape = aspectOf(c, aspect), { width, height } = box.getBoundingClientRect();
+  const w = Math.max(width, height * shape), h = w / shape; // the crop covers the box
+  img.style.cssText = `position:absolute;max-width:none;width:${w / c.w}px;left:${(width - w) / 2 - (c.x * w) / c.w}px;top:${(height - h) / 2 - (c.y * h) / c.h}px`;
+  box.classList.add("pc-photo");
+  box.replaceChildren(img);
+}
+
 class PageCardView extends AtomView {
   constructor(node, host) {
     super(node);
-    const { docId, title, presentation, size = "medium" } = node.attrs;
+    const { docId, title, presentation, size = "medium", preview } = node.attrs;
     const info = host.pageInfo(docId);
     const name = info?.title || title || "Untitled page";
     const isCard = presentation !== "page", shape = isCard ? size ?? "medium" : "page";
     const tint = safeColor(info?.tint) ?? "#d9d4ca";
-    const cover = el("span", { className: "pc-cover", style: `background:${tint};color:${isDark(tint) ? "#ffffff" : "#5c5850"}` }, isCard ? name.slice(0, 1).toUpperCase() : "");
+    const cover = el("span", { className: "pc-cover", style: `background:${tint};color:${isDark(tint) ? "#ffffff" : "#5c5850"}` }, isCard && ["icon", "gallery"].includes(preview) ? name.trim().slice(0, 1).toUpperCase() : "");
+    if (isCard && !["icon", "gallery"].includes(preview)) cover.append(el("span", { className: "pc-sheet" }));
     const body = el("span", { className: "pc-body" }, el("b", {}, name), isCard && shape !== "compact" ? el("small", {}, info ? info.excerpt || "Empty page" : "This page is missing") : null);
     this.dom.replaceChildren(el("div", { className: `pc pc-${shape}` }, cover, body, el("span", { className: "pc-go" }, "›")));
+    if (isCard && preview === "gallery") host.pageCover(docId).then((c) => { if (c && this.dom.isConnected) fillWithCover(cover, c); });
     this.dom.addEventListener("click", (e) => { if (info) host.openDoc(docId, null, e); });
   }
   stopEvent(e) { return e.type === "click"; }

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { sleep } from "./driver.mjs";
 import { app, docNamed, newDoc, onDisk, saved, text, useApp } from "./helpers.mjs";
 
 useApp();
@@ -14,11 +15,21 @@ const rightClick = async (word) => {
   return app.run("[...document.querySelectorAll('.menu [role=menuitem] span')].map((e) => e.textContent).join('|')");
 };
 
+/** The system checks new text a moment after it was typed, on Windows a longer one: its menu knows the word only then. */
+const misspelled = async (word) => {
+  for (let tries = 20; ; tries--) {
+    const menu = await rightClick(word);
+    if (!tries || /Add to Dictionary/.test(menu)) return menu;
+    await app.press("Escape");
+    await sleep(300);
+  }
+};
+
 test("a misspelled word is corrected from the menu; Czech and English are both known", async () => {
   await newDoc("Words");
   await app.type("Hello wrold and dobrý den and Zzyzx here ");
   await saved();
-  const menu = await rightClick("wrold");
+  const menu = await misspelled("wrold");
   assert.match(menu, /world/);
   assert.match(menu, /Add to Dictionary/);
   if (process.env.SHOTS) await app.screenshot(path.join(process.env.SHOTS, "spelling.png"));
@@ -29,12 +40,12 @@ test("a misspelled word is corrected from the menu; Czech and English are both k
   await app.press("Escape");
 });
 test("an added word is right from then on, and Off marks nothing", async () => {
-  assert.match(await rightClick("Zzyzx"), /Add to Dictionary/);
+  assert.match(await misspelled("Zzyzx"), /Add to Dictionary/);
   await app.click(".menu button", "Add to Dictionary");
   await app.click(".ProseMirror p"); await app.press("End"); await app.type("Zzyzx mistke ");
   assert.doesNotMatch(await rightClick("Zzyzx"), /Dictionary/);
   await app.press("Escape");
-  assert.match(await rightClick("mistke"), /mistake/);
+  assert.match(await misspelled("mistke"), /mistake/);
   await app.press("Escape");
   await app.press("ctrl+,");
   await app.click(".settings-tabs button, .row", "Editor");

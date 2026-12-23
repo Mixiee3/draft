@@ -1,6 +1,7 @@
 // Exports: Markdown folder, copied Markdown, and a self-contained page for HTML, PDF and printing.
 import { DOMSerializer } from "prosemirror-model";
 import { collectionOf, display } from "../../core/collections.js";
+import { aspectOf, effectiveCrop } from "../../core/cover.js";
 import { effectCss } from "../../core/effects.js";
 import { buildExport, collectDocs, renderMarkdown, uniquePaths } from "../../core/markdown.js";
 import { resolveStyle, styleById } from "../../core/styles.js";
@@ -62,6 +63,15 @@ function backdropCss(backdrop) {
   return `background:center/cover fixed url("${canvas.toDataURL("image/jpeg", 0.88)}")`;
 }
 
+/** The cover as the page shows it: cropped, at the crop's own shape. */
+async function coverHtml(cover) {
+  if (!cover?.assetId) return "";
+  const img = Object.assign(new Image(), { src: assetURL(cover.assetId) });
+  if (!(await img.decode().then(() => true, () => false))) return "";
+  const aspect = img.naturalWidth / img.naturalHeight, c = effectiveCrop(cover, aspect);
+  return `<div class="cover" style="aspect-ratio:${aspectOf(c, aspect).toFixed(4)}"><img src="${assetURL(cover.assetId)}" alt="" style="width:${100 / c.w}%;margin-left:${(-c.x / c.w) * 100}%;transform:translateY(${-c.y * 100}%)"></div>`;
+}
+
 async function pageHtml(id, { styled, paper, nav = "", link = null }) {
   const doc = await ensureDoc(id);
   const { library } = getState();
@@ -69,11 +79,11 @@ async function pageHtml(id, { styled, paper, nav = "", link = null }) {
   const { pageVars, pageClass } = await import("../views/document.jsx");
   const body = document.createElement("div");
   body.append(serializerFor(look, link).serializeFragment(draftToPM(doc.content).content));
-  const cover = doc.appearance.cover?.assetId;
+  const cover = await coverHtml(doc.appearance.cover);
   const vars = Object.entries(pageVars(look, false)).map(([k, v]) => `${k}:${v}`).join(";");
   const frame = paper ? "background:var(--page)" : styled ? backdropCss(look.backdrop) : "background:#fff";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(doc.title || "Untitled")}</title><style>/*DOCUMENT_CSS*/</style></head>`
-    + `<body class="export${paper ? " paper" : ""}" style="${escape(`${vars};${frame}`)}">${nav}<article class="${pageClass(look, library.settings)}">${cover ? `<div class="cover"><img src="${assetURL(cover)}" alt=""></div>` : ""}<div class="page-body"><h1 class="doc-title">${escape(doc.title || "Untitled")}</h1><div class="title-rule"></div><div class="editor"><div class="ProseMirror">${body.innerHTML}</div></div></div></article></body></html>`;
+    + `<body class="export${paper ? " paper" : ""}" style="${escape(`${vars};${frame}`)}">${nav}<article class="${pageClass(look, library.settings)}">${cover}<div class="page-body"><h1 class="doc-title">${escape(doc.title || "Untitled")}</h1><div class="title-rule"></div><div class="editor"><div class="ProseMirror">${body.innerHTML}</div></div></div></article></body></html>`;
 }
 
 export const exportHtml = (id, kind, styled) => attempt("Could not export", async () => {

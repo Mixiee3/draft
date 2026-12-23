@@ -9,7 +9,7 @@
 //   - unknown marks become `unknownMark` holding the original JSON.
 import { schema } from "./schema.js";
 
-const HIDDEN = new Set(["_x", "_s"]);
+const HIDDEN = new Set(["_x", "_s", "_look"]);
 
 function declaredAttrs(spec) {
   return Object.keys(spec?.attrs ?? {}).filter((k) => !HIDDEN.has(k));

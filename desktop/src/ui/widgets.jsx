@@ -110,6 +110,14 @@ export function Backdrop({ backdrop, className }) {
   );
 }
 
+/** A slider with its value beside it. It reports every step while it moves. */
+export function Slider({ label, title, value, min = 0, max = 1, step = 0.05, shown, onInput }) {
+  return <label className="slider"><span>{title ?? label}</span><input type="range" aria-label={label} aria-valuetext={shown} min={min} max={max} step={step} value={value} onInput={(e) => onInput(Number(e.currentTarget.value))} /><output>{shown}</output></label>;
+}
+export const percent = (n) => `${Math.round(n * 100)}%`;
+/** A colour field; it reports while the colour is being chosen. */
+export const ColorField = ({ label, value, onInput }) => <input type="color" className="color-field" aria-label={label} title={label} value={value} onInput={(e) => onInput(e.currentTarget.value)} />;
+
 /** The little page used in the style gallery and panel. */
 export function StyleThumb({ tokens, name, big }) {
   return (

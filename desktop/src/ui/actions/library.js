@@ -6,7 +6,7 @@ import * as L from "../../core/library.js";
 import { ALL_VIEW, applySpaceSettings, emptyDoc, makeTab, spaceScoped } from "../../core/model.js";
 import { builtInTemplate, templateBlocks } from "../../core/templates.js";
 import { getState, setState } from "../store.js";
-import { changeDoc, ensureDoc, flushAll, flushDocs, forgetDocs, markDirty, rebuildIndex, setLibrary } from "./save.js";
+import { activeEditor, changeDoc, ensureDoc, flushAll, flushDocs, forgetDocs, markDirty, rebuildIndex, setLibrary } from "./save.js";
 import { attempt, confirm, prompt, toast } from "./feedback.js";
 import { activeView, closeTab, openDoc, openDocHere, openView } from "./tabs.js";
 
@@ -251,7 +251,17 @@ export async function restoreVersion(id, name) {
 export function setAppearance(id, change) {
   const doc = getState().docs[id];
   if (!doc || !writable()) return;
-  changeDoc(id, { appearance: change(doc.appearance) });
+  const next = change(doc.appearance), open = activeEditor();
+  if (open?.id === id) open.editor.setLook(next, changedParts(doc.appearance, next)); // undone there with Ctrl+Z
+  else changeDoc(id, { appearance: next });
+}
+export const setCover = (id, cover) => setAppearance(id, ({ cover: _old, ...a }) => (cover ? { ...a, cover } : a));
+export const cropCover = (id) => { if (writable()) setState({ overlay: { kind: "coverCrop", docId: id } }); };
+/** Which parts of the look differ; a drag repeats the same ones. */
+function changedParts(a, b) {
+  const parts = ({ overrides, ...rest }) => ({ ...rest, ...overrides });
+  const [x, y] = [parts(a), parts(b)];
+  return [...new Set([...Object.keys(x), ...Object.keys(y)])].filter((k) => x[k] !== y[k]).sort().join(",");
 }
 export const setOverride = (id, patch) => setAppearance(id, (a) => {
   const overrides = Object.fromEntries(Object.entries({ ...a.overrides, ...patch }).filter(([, v]) => v != null));

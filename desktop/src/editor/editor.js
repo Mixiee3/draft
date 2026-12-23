@@ -10,6 +10,8 @@ import { EditorState, NodeSelection, Selection, TextSelection } from "prosemirro
 import { EditorView } from "prosemirror-view";
 import { blocksToMarkdown } from "../core/markdown.js";
 import { nodeText } from "../core/blocks.js";
+import { newId } from "../core/ids.js";
+import { siteOf, soleURL } from "../core/online.js";
 import { starterCollection } from "../core/collections.js";
 import { draftToPM, pmToDraft } from "./adapter.js";
 import { COMMANDS, setMark } from "./commands.js";
@@ -55,10 +57,13 @@ const ownStep = (dispatch) => dispatch && ((tr) => dispatch(closeHistory(tr)));
 const ifBlocks = (command) => (state, dispatch) => state.selection instanceof BlockSelection && command(state, ownStep(dispatch));
 const swallow = () => true; // Tab never leaves the editor
 
+const withLook = (doc, look) => doc.type.create({ ...doc.attrs, _look: look }, doc.content, doc.marks);
+const SAME_CHANGE_MS = 1000;
+
 export class DraftEditor {
-  constructor({ mount, content, host, saved }) {
+  constructor({ mount, content, look = null, host, saved }) {
     this.host = host;
-    const state = saved ?? EditorState.create({ doc: draftToPM(content), plugins: this.plugins() });
+    const state = saved ?? EditorState.create({ doc: withLook(draftToPM(content), look), plugins: this.plugins() });
     this.view = new EditorView(mount, {
       state: saved ? state.reconfigure({ plugins: this.plugins() }) : state,
       nodeViews: nodeViews(host), markViews: markViews(host),
@@ -96,6 +101,22 @@ export class DraftEditor {
 
   get state() { return this.view.state; }
   exec(command) { const done = command(this.state, ownStep((tr) => this.view.dispatch(tr)), this.view); this.view.focus(); return done; }
+  /**
+   * Runs a command again and again as one undo step while `name` stays the same, as a slider or a colour field does.
+   * The step before is taken back first, so the last value counts alone. The field keeps the focus.
+   */
+  live(name, command) {
+    const { name: last, doc, at } = this.lastLive ?? {};
+    if (last === name && doc === this.state.doc && Date.now() - at < SAME_CHANGE_MS) undo(this.state, (tr) => this.view.dispatch(tr));
+    const before = this.state.doc;
+    command(this.state, ownStep((tr) => this.view.dispatch(tr)), this.view);
+    this.lastLive = this.state.doc === before ? null : { name, doc: this.state.doc, at: Date.now() };
+  }
+  get look() { return this.state.doc.attrs._look; }
+  /** The page's appearance, undone with the text. Repeats of the same change (`kind`) within a second are one step. */
+  setLook(look, kind) { this.live(`look:${kind}`, (state, dispatch) => dispatch(state.tr.setDocAttribute("_look", look))); }
+  /** An appearance that was changed elsewhere: no undo step of this page. */
+  syncLook(look) { if (this.look !== look) this.view.dispatch(this.state.tr.setDocAttribute("_look", look).setMeta("addToHistory", false)); }
   content() { return pmToDraft(this.state.doc); }
   /** Puts in changed content as one undo step. */
   replaceAll(content) { const { doc, tr } = this.state; ownStep((t) => this.view.dispatch(t))(tr.replaceWith(0, doc.content.size, draftToPM(content).content)); }
@@ -166,9 +187,22 @@ export class DraftEditor {
     }
     const text = data.getData("text/plain").trim();
     if (/^https?:\/\/\S+$/.test(text) && !view.state.selection.empty) { event.preventDefault(); this.exec(setMark("link", { href: text })); return true; }
+    const alone = soleURL(text), { $from } = view.state.selection;
+    if (alone && this.host.wantsLinkPreviews() && $from.depth === 1 && !$from.parent.content.size && $from.parent.type === N.paragraph) { event.preventDefault(); this.insertLinkPreview(alone); return true; }
     const md = !inCode && !data.getData("text/html") && text.includes("\n") && this.host.parseMarkdown(text);
     if (md) { event.preventDefault(); this.insertContent(md); return true; }
     return false;
+  }
+
+  /** The card is there at once with the address; what the page says about itself follows without an undo step. */
+  async insertLinkPreview(url) {
+    const site = siteOf(url), id = newId("b_");
+    this.exec(T.insertBlock(N.linkPreview.create({ id, url, title: site, site })));
+    const found = await this.host.linkPreview(url);
+    const pos = found && !this.view.isDestroyed ? this.posOfBlock(id) : null;
+    if (pos === null) return;
+    const { title, summary, site: name } = found;
+    this.view.dispatch(this.state.tr.setNodeMarkup(pos, null, { ...this.state.doc.nodeAt(pos).attrs, title, summary, site: name }).setMeta("addToHistory", false));
   }
 
   drop(view, event) {
