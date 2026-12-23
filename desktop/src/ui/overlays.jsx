@@ -4,13 +4,14 @@ import { relativeTime } from "../core/days.js";
 import { diffLines, linesOf } from "../core/diff.js";
 import { folderPath, liveDocs, titleOf } from "../core/library.js";
 import { presetStyles, builtInStyles } from "../core/styles-data.js";
+import { allStyles } from "../core/styles.js";
 import { includesFolded } from "../core/text.js";
 import { blockHits } from "../core/vaultindex.js";
 import { assetURL } from "../editor/schema.js";
 import { setState, useStore } from "./store.js";
-import { attempt, closeMenu, confirm, hideToast } from "./actions/feedback.js";
+import { attempt, closeMenu, confirm, hideToast, openMenu } from "./actions/feedback.js";
 import { createDoc, restoreVersion, saveVersion, setAppearance } from "./actions/library.js";
-import { setLibrary } from "./actions/save.js";
+import { styleMenu } from "./actions/styles.js";
 import { openDoc } from "./actions/tabs.js";
 import { ImportPreview, Present, ShortcutsSheet } from "./sheets.jsx";
 import { Modal } from "./modal.jsx";
@@ -92,13 +93,12 @@ function QuickOpen() {
 function StyleGallery({ docId }) {
   const lib = useStore((s) => s.library), current = useStore((s) => s.docs[docId]?.appearance.styleId), [query, setQuery] = useState("");
   const match = (s) => !query.trim() || includesFolded(s.name, query.trim());
-  const groups = [["Your styles", lib.userStyles, true], ["Draft styles", builtInStyles], ["Backdrops", presetStyles]].map(([t, l, own]) => [t, l.filter(match), own]).filter(([, l]) => l.length);
-  const remove = async (s) => { if (await confirm({ title: `Delete the style “${s.name}”?`, text: "Documents that use it return to Paper, with their own changes kept.", action: "Delete", danger: true })) setLibrary((l) => ({ ...l, userStyles: l.userStyles.filter((x) => x.id !== s.id) })); };
+  const groups = [["Your styles", allStyles(lib.userStyles).filter((x) => lib.userStyles.some((u) => u.id === x.id)), true], ["Draft styles", builtInStyles], ["Backdrops", presetStyles]].map(([t, l, own]) => [t, l.filter(match), own]).filter(([, l]) => l.length);
   return (
     <Modal close={closeOverlay} className="gallery-modal" label="Style Gallery">
       <div className="panel-head"><h3>Style Gallery</h3><IconButton icon="close" label="Close" onClick={closeOverlay} /></div>
       <div className="field"><Icon name="search" size={14} /><input value={query} placeholder="Search styles" aria-label="Search styles" onInput={(e) => setQuery(e.currentTarget.value)} /></div>
-      <div className="modal-scroll">{groups.map(([title, list, own]) => <section key={title}><h5>{title}</h5><div className="style-grid">{list.map((s) => <div key={s.id} className={cx("style-cell", current === s.id && "on")}><button type="button" aria-label={s.name} onClick={() => { setAppearance(docId, (a) => ({ ...a, styleId: s.id, overrides: {} })); closeOverlay(); }}><StyleThumb tokens={s.tokens} name={s.name} /></button><span>{s.name}{own && <IconButton icon="trash" size={12} label={`Delete ${s.name}`} onClick={() => remove(s)} />}</span></div>)}</div></section>)}</div>
+      <div className="modal-scroll">{groups.map(([title, list, own]) => <section key={title}><h5>{title}</h5><div className="style-grid">{list.map((s) => <div key={s.id} className={cx("style-cell", current === s.id && "on")} onContextMenu={(e) => openMenu(e, styleMenu(s, own))}><button type="button" aria-label={s.name} onClick={() => { setAppearance(docId, (a) => ({ ...a, styleId: s.id, overrides: {} })); closeOverlay(); }}><StyleThumb tokens={s.tokens} name={s.name} /></button><span>{s.name}<IconButton icon="more" size={12} label={`More for ${s.name}`} onClick={(e) => openMenu(e.currentTarget, styleMenu(s, own))} /></span></div>)}</div></section>)}</div>
     </Modal>
   );
 }

@@ -184,3 +184,31 @@ test("a due task is announced once, and only when reminders are on", async () =>
   if (shown.length) assert.match(shown[0][0], /water the plants/);
   assert.deepEqual(app.problems, []);
 });
+
+test("a saved style is duplicated, renamed, pinned and deleted; its documents keep a look", async () => {
+  await newDoc("Styled");
+  await saved();
+  const openGallery = async () => { await app.press("ctrl+shift+s"); await app.click(".tile", "All Styles"); await app.waitFor("the gallery", "!!document.querySelector('.gallery-modal')"); };
+  const more = async (name, item) => { await app.click(`.style-cell button[aria-label='More for ${name}']`); await app.click(".menu button", item); };
+  const mine = () => library().userStyles[0];
+  await openGallery();
+  const [first] = await app.run("[...document.querySelectorAll('.style-cell > span')].map((e) => e.textContent)");
+  await more(first, "Duplicate");
+  await onDisk("the copy", () => mine().name === `${first} copy`);
+  await more(`${first} copy`, "Rename");
+  await app.waitFor("the question", "!!document.querySelector('.dialog input')");
+  await app.press("ctrl+a");
+  await app.type("Mine\n");
+  await onDisk("the new name", () => mine().name === "Mine");
+  await more("Mine", "Pin to Top");
+  await onDisk("the pin", () => mine().pinned === true);
+  await shot("styles");
+  await app.click(".style-cell > button[aria-label='Mine']");
+  await onDisk("the style in use", () => docNamed("Styled").appearance.styleId === mine().id);
+  const { base } = mine();
+  await app.click(".tile", "All Styles");
+  await more("Mine", "Delete Style");
+  await app.click(".dialog .button.primary", "Delete");
+  await onDisk("the deletion", () => library().userStyles.length === 0 && docNamed("Styled").appearance.styleId === base);
+  assert.deepEqual(app.problems, []);
+});

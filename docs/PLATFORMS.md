@@ -36,7 +36,6 @@ IDs are those of FEATURE_PARITY.md. This list comes from comparing the Mac app's
 |---|---|---|
 | DS13 | Attachment browser and backup browser | Next round. Unused files can already be moved out through Vault Check |
 | DS14, H8 | Safe Mode, crash card, local log | Next round. A vault that cannot be opened already offers Vault Check |
-| T4 | Renaming, duplicating and deleting saved styles | Next round |
 | Y3 | Choosing the vault's folder in the app | Next round; today only with `DRAFT_DATA_DIR` |
 | E24 | Opening `draft://` links from other programs | Next round; links inside Draft work |
 | W2, R5 | Tour and What's New | Later; the welcome screen exists |
