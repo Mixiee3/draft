@@ -175,7 +175,7 @@ export function diffWords(a, b) {
   for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) t[i][j] = x[i] === y[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
   let i = 0, j = 0;
   while (i < x.length || j < y.length) {
-    if (i < x.length && j < y.length && x[i] === y[j]) { add("same", x[i++]); j++; } else if (j < y.length && (i === x.length || t[i][j + 1] >= t[i + 1][j])) add("add", y[j++]); else add("del", x[i++]);
+    if (i < x.length && j < y.length && x[i] === y[j]) { add("same", x[i++]); j++; } else if (i < x.length && (j === y.length || t[i + 1][j] >= t[i][j + 1])) add("del", x[i++]); else add("add", y[j++]);
   }
   return out;
 }

@@ -90,3 +90,15 @@ test("paths with special characters stay whole in the launcher entry", async () 
   await install({ source: packed("f1", "1.0.0"), where });
   assert.match(readFileSync(where.entry, "utf8"), /f \\\\\$x \\\\"q\\\\" 100%%/);
 });
+
+test("the desktop is told that Draft opens draft:// links, and that it no longer does", async () => {
+  const where = home("links"), calls = path.join(root, "calls"), bin = path.join(root, "bin"), { PATH } = process.env;
+  mkdirSync(bin);
+  writeFileSync(path.join(bin, "update-desktop-database"), `#!/bin/sh\necho "$@" >> "${calls}"\n`); chmodSync(path.join(bin, "update-desktop-database"), 0o755);
+  process.env.PATH = `${bin}:${PATH}`;
+  try {
+    await install({ source: packed("links-app", "1.0.0"), where });
+    await uninstall({ where });
+  } finally { process.env.PATH = PATH; }
+  assert.deepEqual(readFileSync(calls, "utf8").trim().split("\n"), [path.dirname(where.entry), path.dirname(where.entry)]);
+});

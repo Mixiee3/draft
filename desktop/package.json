@@ -105,7 +105,8 @@
       "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "artifactName": "Draft-Setup-${version}.${ext}",
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "include": "scripts/installer.nsh"
     },
     "appImage": {
       "artifactName": "Draft-Installer-${version}.${ext}"

@@ -8,7 +8,7 @@ import { setSettings } from "../actions/save.js";
 import { getState, useSettings, useStore } from "../store.js";
 import { Switch } from "../widgets.jsx";
 
-const RIGHTS = [["read", "Read"], ["propose", "Propose"], ["destructive", "Destructive"]];
+const RIGHTS = [["read", "Read notes", null], ["propose", "Propose changes", "Edits, new notes and renames, shown for review"], ["destructive", "Destructive changes", "Deleting blocks, replacing a whole note, moving notes"]];
 const Line = ({ title, text, children }) => <div className="option"><div><b>{title}</b>{text && <p>{text}</p>}</div>{children}</div>;
 const quote = (s) => (/^[\w@%+=:,./-]+$/.test(s) ? s : getState().platform === "win32" ? `"${s}"` : `'${s.replaceAll("'", "'\\''")}'`);
 const assign = (env) => Object.entries(env).map(([k, v]) => `${k}=${v}`).join(" ");
@@ -36,8 +36,8 @@ function Clients({ names }) {
   const settings = useSettings();
   return (
     <>
-      <h5>Permissions</h5>
-      <div className="sheet">{names.map((n) => <Line key={n} title={n}><div className="client-switches">{RIGHTS.map(([id, label]) => <label key={id}>{label}<Switch label={`${label} for ${n}`} on={permissionOf(settings, n)[id] === true} onChange={(on) => setRight(n, id, on)} /></label>)}</div></Line>)}{!names.length && <Line title="No agent has connected yet" />}</div>
+      <h5>Connected agents</h5>
+      <div className="sheet">{names.map((n) => <div key={n} role="group" aria-label={`Permissions for ${n}`}><b className="client">{n}</b>{RIGHTS.map(([id, label, text]) => <Line key={id} title={label} text={text}><Switch label={`${label} for ${n}`} on={permissionOf(settings, n)[id] === true} onChange={(on) => setRight(n, id, on)} /></Line>)}</div>)}{!names.length && <Line title="No agent has connected yet" />}</div>
       <p className="panel-note">Nothing changes until you press Apply in a review. Destructive also lets an agent propose deleting, replacing or moving notes. The name is what the agent calls itself.</p>
     </>
   );
@@ -55,7 +55,7 @@ export function AgentsPane() {
       <Connect /><Clients names={names} />
       <h5>Recent activity</h5>
       <div className="sheet">{activity.map((a, i) => <Line key={i} title={`${a.client}: ${a.tool.replace(/^draft_/, "").replaceAll("_", " ")}`} text={docs[a.document]?.title}><span className="faint">{relativeTime(a.time)}</span></Line>)}{!activity.length && <Line title="Nothing yet" />}</div>
-      {activity.length > 0 && <button type="button" className="button small under-sheet" onClick={clear}>Clear…</button>}
+      {activity.length > 0 && <button type="button" className="button small under-sheet" onClick={clear}>Clear activity</button>}
     </>
   );
 }

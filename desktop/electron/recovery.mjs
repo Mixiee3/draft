@@ -1,11 +1,11 @@
 // Vault Check, repairs and backup archives, as calls the page may make.
 import { app, dialog, shell } from "electron";
-import { existsSync } from "node:fs";
+import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
 import { createArchive, restoreArchive } from "../src/core/archive.js";
 import { assetList, backupHealth, cleanupCandidates, listBackups, planRestore, previewBackup, trashPaths } from "../src/core/backups.js";
 import { rollbackPlan, validateMigration } from "../src/core/migrationcheck.js";
-import { checkVault, journals } from "../src/core/vaultcheck.js";
+import { checkVault, journals, movedAssetDirs } from "../src/core/vaultcheck.js";
 import { applyRepair, planLibraryRebuild, planRepair, undoRepair } from "../src/core/vaultrepair.js";
 import { SyncSetup } from "../src/core/sync/setup.js";
 
@@ -48,13 +48,33 @@ function backupCalls({ vault }) {
   };
 }
 
+/** Attachments a version uses that are not in assets/ any more; those moved out as unused can come back. */
+function assetCalls({ vault }) {
+  const gone = (wanted) => names(wanted).filter((n) => !existsSync(vault.assetPath(n)));
+  const copies = async (wanted) => {
+    const dirs = await movedAssetDirs(vault.dir);
+    return gone(wanted).map((name) => ({ name, from: dirs.map((d) => path.join(d, name)).find((f) => existsSync(f)) }));
+  };
+  return {
+    checkAssets: async (wanted) => { const all = await copies(wanted), recoverable = all.filter((a) => a.from).length; return { recoverable, missing: all.length - recoverable }; },
+    recoverAssets: (wanted) => vault.exclusive(async () => {
+      if (vault.readOnlyReason) return 0;
+      const found = (await copies(wanted)).filter((a) => a.from);
+      for (const { name, from } of found) await fs.copyFile(from, vault.assetPath(name), fs.constants.COPYFILE_EXCL);
+      return found.length;
+    }),
+  };
+}
+
 export function recoveryCalls({ vault, window, version, syncDir }) {
   const setup = new SyncSetup({ dir: syncDir, vault });
+  let made = null; // the last archive or restored copy, for "Show"
   const synced = async () => !!(await setup.config());
   const planFor = async (dir, ids, on) => planRepair(dir, (await checkVault(dir, { synced: on })).issues.filter((i) => ids.includes(i.id)), { synced: on });
   const rebuild = async (use) => { const on = await synced(); return vault.exclusive(async (dir) => use(dir, await planLibraryRebuild(dir, { synced: on }))); };
   return {
-    ...backupCalls({ vault }),
+    ...backupCalls({ vault }), ...assetCalls({ vault }),
+    showMade: () => { if (made) shell.showItemInFolder(made); },
     previewRepair: async (ids) => { const on = await synced(); return shown(await vault.exclusive((dir) => planFor(dir, names(ids), on))); },
     previewRebuild: () => rebuild((_dir, plan) => shown(plan)),
     rebuildLibrary: async () => { const done = await rebuild((dir, plan) => applyRepair(dir, plan, { summary: "Rebuild library.json from notes" })); if (done) vault.reopen(); return done; },
@@ -72,7 +92,9 @@ export function recoveryCalls({ vault, window, version, syncDir }) {
       const folder = await chooseFolder(window, "Save the backup archive in", "Create Backup");
       if (!folder) return null;
       if (isInside(vault.dir, folder)) throw new Error("Choose a folder outside the vault.");
-      return vault.exclusive((dir) => createArchive(dir, folder, { appVersion: version() }));
+      const archive = await vault.exclusive((dir) => createArchive(dir, folder, { appVersion: version() }));
+      made = archive.file;
+      return archive;
     },
     restoreArchive: async () => {
       const { canceled, filePaths: [zip] } = await dialog.showOpenDialog(window(), { title: "Choose a Draft backup archive", properties: ["openFile"], filters: [{ name: "Draft backup", extensions: ["zip"] }] });
@@ -81,7 +103,8 @@ export function recoveryCalls({ vault, window, version, syncDir }) {
       if (!folder) return null;
       if (isInside(vault.dir, folder)) throw new Error("Choose a folder outside the vault.");
       const { dir, check } = await restoreArchive(zip, folder);
-      return { dir, notes: check.notes,  problems: check.issues.filter((i) => i.severity !== "info").length };
+      made = dir;
+      return { dir, notes: check.notes, problems: check.issues.filter((i) => i.severity !== "info").length };
     },
   };
 }

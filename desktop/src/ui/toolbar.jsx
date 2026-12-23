@@ -24,7 +24,8 @@ const editorNow = () => activeEditor()?.editor;
 const runCommand = (id) => () => { const e = editorNow(); if (e) commandById(id).run(e); };
 const item = (id, extra) => { const c = commandById(id); return { label: c.title, icon: c.icon, hint: keyLabel(c.key), run: runCommand(id), ...extra }; };
 
-export const insertMenu = () => ["insert.page", "insert.card", "insert.image", "insert.file", "insert.table", "insert.collection", "insert.sketch", "insert.divider", "insert.pagebreak", "insert.date", "insert.doclink"].map((id) => item(id));
+const SEPARATOR_STYLES = [["line", "Line"], ["strong", "Strong"], ["dotted", "Dotted"], ["dots", "Dots"], ["wave", "Wave"], ["tape", "Tape"]];
+export const insertMenu = () => ["insert.page", "insert.card", "insert.image", "insert.file", "insert.table", "insert.collection", "insert.sketch", "insert.divider", "insert.pagebreak", "insert.date", "insert.doclink"].flatMap((id) => (id === "insert.divider" ? [item(id), { label: "Choose separator style…", icon: "alignJustify", items: SEPARATOR_STYLES.map(([variant, label]) => ({ label, run: () => editorNow()?.insertSeparator(variant) })) }] : [item(id)]));
 export const turnInto = () => ["block.body", "block.title", "block.subtitle", "block.heading", "block.strong", "block.caption", "block.quote", "block.callout", "block.code", "list.bullet", "list.ordered", "list.task", "list.toggle"].map((id) => item(id, { checked: !!commandById(id).active?.(editorNow().state) }));
 export const blockMenu = () => [
   { label: "Turn Into", icon: "type", items: turnInto() }, item("block.duplicate"), item("block.moveUp"), item("block.moveDown"), item("block.moveTop"), item("block.moveBottom"), "-",

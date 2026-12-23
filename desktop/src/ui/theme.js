@@ -21,8 +21,7 @@ function tinted(base, tint, dark) {
 
 const toVars = (tokens) => Object.fromEntries(Object.entries(tokens).map(([k, v]) => [`--${k}`, v]));
 
-export function applyTheme({ dark, accent }) {
-  const root = document.documentElement;
+export function applyTheme({ dark, accent }, root = document.documentElement) {
   const vars = { ...toVars(dark ? DARK : LIGHT), "--accent": accent, "--accent-soft": rgba(accent, dark ? 0.24 : 0.13), "--accent-text": dark ? mix(accent, "#ffffff", 0.35) : mix(accent, "#000000", 0.18) };
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
   root.classList.toggle("dark", dark);

@@ -9,7 +9,7 @@ import { openDoc } from "../actions/tabs.js";
 import { Icon } from "../icons.jsx";
 import { cx, Segmented } from "../widgets.jsx";
 import { Attachments, Backups, Migration } from "./recovery-tabs.jsx";
-import { Group, Option, Small } from "./settings-parts.jsx";
+import { Fact, Group, Option, Small } from "./settings-parts.jsx";
 
 const api = window.draft, SEVERITY = { critical: "Critical", warning: "Warning", info: "Tidy-up" }, SHOWN = 200, FILES_SHOWN = 4;
 const plural = (n) => `${n} problem${n === 1 ? "" : "s"}`;
@@ -77,11 +77,12 @@ function LastRepair() {
   return last && <div className="sheet under-sheet"><Option title="Last repair" text={`${last.summary}, ${relativeTime(last.at)}`}><Small onClick={undo}>Undo…</Small></Option></div>;
 }
 
+const SHOW = { label: "Show", run: () => attempt("Could not open the folder", api.showMade) };
 export function BackupArchive() {
   const [busy, setBusy] = useState(false);
   const run = async (what, work) => { setBusy(true); await attempt(what, work); setBusy(false); };
-  const create = () => run("Could not create the backup", async () => { await saveFirst(); const made = await api.createArchive(); if (made) toast(`Backup saved: ${made.count} files`); });
-  const restore = () => run("Could not restore", async () => { const r = await api.restoreArchive(); if (r) toast(`Restored ${r.notes} notes into ${r.dir}${r.problems ? `. The check found ${plural(r.problems)}.` : ""}`); });
+  const create = () => run("Could not create the backup", async () => { await saveFirst(); const made = await api.createArchive(); if (made) toast(`Backup saved: ${made.count} files`, SHOW); });
+  const restore = () => run("Could not restore", async () => { const r = await api.restoreArchive(); if (r) toast(`Restored ${r.notes} notes into ${r.dir}${r.problems ? `. The check found ${plural(r.problems)}.` : ""}`, SHOW); });
   return (
     <Group title="Backup archive" note="One .zip with every note, attachment, version and backup, your settings, and a checksum for each file. It is not encrypted. Restoring puts it in a new folder and checks it; it never writes over your vault.">
       <Option title="Create Backup Archive" text="Draft for Mac can restore it too."><Small disabled={busy} onClick={create}>Create…</Small></Option>
@@ -92,10 +93,11 @@ export function BackupArchive() {
 
 const TABS = [{ id: "check", label: "Check & Repair" }, { id: "assets", label: "Attachments" }, { id: "backups", label: "Backups" }, { id: "migration", label: "Migration" }];
 export function RecoveryPane() {
-  const tab = useStore((s) => s.recoveryTab), checkNow = useStore((s) => s.checkNow);
+  const tab = useStore((s) => s.recoveryTab), checkNow = useStore((s) => s.checkNow), readOnly = useStore((s) => s.readOnly), safeMode = useStore((s) => s.safeMode);
   useEffect(() => { if (checkNow) setState({ checkNow: false }); }, []);
   return (
     <>
+      {readOnly && <Group title={safeMode ? "Safe Mode" : "Read-only"}><Fact icon="lock">{readOnly}</Fact></Group>}
       <Segmented label="Recovery section" value={tab} options={TABS} onChange={(recoveryTab) => setState({ recoveryTab })} />
       {tab === "assets" ? <Attachments /> : tab === "backups" ? <><Backups /><BackupArchive /></> : tab === "migration" ? <Migration /> : <><VaultCheck start={checkNow} /><LastRepair /></>}
     </>

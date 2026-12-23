@@ -53,7 +53,10 @@ export function AssistantPane() {
       <h5>Answers come from</h5>
       <div className="sheet"><Line title="Provider" text="On This Computer needs no account and no network."><Segmented label="Provider" value={assistantProvider} options={[{ id: "local", label: "On This Computer" }, { id: "openai", label: "OpenAI API" }]} onChange={A.chooseProvider} /></Line></div>
       <LocalModel info={info} problem={problem} /><OpenAI info={info} />
-      <p className="panel-note">A small model reads only what you choose: a selection, the open document, or the best matching blocks of this Space. It can misread notes or be wrong, so check answers against the sources it shows. Conversations are kept in your vault’s assistant folder, one for each Space.</p>
+      <h5>Privacy</h5>
+      <p className="panel-note">The local model runs inside Draft on this computer and does not send note content online. If you choose OpenAI API, Draft shows the exact context and conversation before every request. Chat history is saved separately by provider and Space in your vault (assistant/), and Clear History removes the selected conversation.</p>
+      <h5>Limits</h5>
+      <p className="panel-note">A small local model reads only the context you choose: a selection, the open document (very long ones are cut to what fits), or the most relevant blocks of this Space. It can misread notes or be wrong; check answers against the sources it shows.</p>
     </>
   );
 }

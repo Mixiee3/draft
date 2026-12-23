@@ -38,8 +38,9 @@ export function useOutside(ref, close, active = true) {
   useEffect(() => {
     if (!active) return undefined;
     const down = (e) => { if (ref.current && !ref.current.contains(e.target)) close(); };
-    addEventListener("pointerdown", down, true);
-    return () => removeEventListener("pointerdown", down, true);
+    const view = ref.current?.ownerDocument.defaultView ?? window; // the Assistant can be in a window of its own
+    view.addEventListener("pointerdown", down, true);
+    return () => view.removeEventListener("pointerdown", down, true);
   }, [active, close]);
 }
 
@@ -51,7 +52,7 @@ export function useFloating(rect, { side = "bottom", gap = 6 } = {}) {
     const node = ref.current;
     if (!node || !rect) return undefined;
     const place = () => {
-      const { offsetWidth: w, offsetHeight: h } = node, M = 8;
+      const { offsetWidth: w, offsetHeight: h } = node, { innerWidth, innerHeight } = node.ownerDocument.defaultView, M = 8;
       const above = side === "top" ? rect.top - h - gap >= M : rect.bottom + gap + h > innerHeight - M && rect.top - h - gap >= M;
       const top = above ? rect.top - h - gap : rect.bottom + gap;
       const left = side === "top" ? (rect.left + rect.right) / 2 - w / 2 : rect.left;

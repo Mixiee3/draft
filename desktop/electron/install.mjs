@@ -1,4 +1,5 @@
 // Installs Draft for the current Linux user: no root, nothing outside the home folder, notes never touched.
+import { execFile } from "node:child_process";
 import nodeFs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -95,6 +96,13 @@ async function checkSpace(dir, bytes) {
   if (missing > 0) throw new Error(`There is not enough free space. ${Math.ceil(missing / 1e6)} MB more is needed.`);
 }
 
+/** Desktops that keep an index of which app opens which link need it rebuilt; the rest have no such program. */
+function refreshLinks({ entry }) {
+  return new Promise((resolve) => {
+    execFile("update-desktop-database", [path.dirname(entry)], (e) => { if (e && e.code !== "ENOENT") console.error("Could not refresh the link index:", e.message); resolve(); });
+  });
+}
+
 /** Copies the app next to its place and swaps it in at the end, so a failure leaves the installed version working. */
 export async function install({ source, where = places(), onProgress = () => {} }) {
   if (!isDraft(source)) throw new Error("This copy of Draft is incomplete. Download it again.");
@@ -121,6 +129,7 @@ export async function install({ source, where = places(), onProgress = () => {} 
   await fs.rm(old, { recursive: true, force: true });
   await fs.writeFile(icon, nodeFs.readFileSync(ICON));
   await fs.writeFile(entry, desktopEntry(where));
+  await refreshLinks(where);
 }
 
 export async function uninstall({ where = places() } = {}) {
@@ -128,6 +137,7 @@ export async function uninstall({ where = places() } = {}) {
   const { target, entry, icon } = where;
   if (plain.existsSync(target) && !isDraft(target)) throw new Error(`${target} is not Draft, so nothing was removed.`);
   for (const file of [entry, icon, target]) await fs.rm(file, { recursive: true, force: true });
+  await refreshLinks(where);
 }
 
 /** The environment without what the AppImage put in: its folders are gone once the installer closes. */

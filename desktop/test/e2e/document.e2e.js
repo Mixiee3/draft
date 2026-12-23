@@ -23,6 +23,7 @@ test("style changes are stored with the document", async () => {
   await app.press("ctrl+shift+s");
   await app.click(".tile", "All Styles");
   await app.click(".style-cell button[aria-label='Ember']");
+  await app.click(".style-preview .button.primary");
   await saved();
   assert.equal(docNamed("Replace").appearance.styleId, "ember");
   await app.press("Escape");
@@ -37,7 +38,7 @@ test("a version can be saved and restored", async () => {
   await app.press("ctrl+alt+y");
   await app.click(".versions-list button");
   await app.click(".modal .button", "Restore");
-  await app.click(".dialog .button", "Restore");
+  await app.click(".modal .button", "Restore This Version");
   await app.waitFor("the old text", "document.querySelector('.ProseMirror')?.textContent === 'fox dog fox'");
   await saved();
   assert.equal(text(docNamed("Replace").content), "fox dog fox");

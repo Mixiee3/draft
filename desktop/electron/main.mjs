@@ -13,6 +13,7 @@ import { Vault } from "../src/core/vault.js";
 import * as files from "./files.mjs";
 import { agentCalls } from "./agents.mjs";
 import { assistantCalls } from "./assistant.mjs";
+import { allowOwnWindows, otherDisplay } from "./ownwindows.mjs";
 import { prepareDictionaries, spellingCalls, watchTextMenu } from "./spelling.mjs";
 import { onlineCalls } from "./online.mjs";
 import { recoveryCalls } from "./recovery.mjs";
@@ -36,7 +37,10 @@ const vaultDir = () => process.env.DRAFT_DATA_DIR || path.join(dataDir(), "Vault
 app.setName("Draft");
 if (process.platform === "win32") app.setAppUserModelId("app.draft.desktop"); // the installer's id: notifications and the taskbar need it
 if (process.env.DRAFT_PROFILE_DIR) app.setPath("userData", process.env.DRAFT_PROFILE_DIR);
-if (process.platform === "linux") app.commandLine.appendSwitch("ozone-platform-hint", "auto");
+if (process.platform === "linux") {
+  app.commandLine.appendSwitch("ozone-platform-hint", "auto");
+  app.commandLine.appendSwitch("enable-speech-dispatcher"); // the system's voices, for Read Aloud
+}
 protocol.registerSchemesAsPrivileged([{ scheme: "draft-app", privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 prepareDictionaries(path.join(ROOT, "assets/dictionaries"));
@@ -65,16 +69,18 @@ function rememberBounds() {
   try { writeFileSync(boundsFile(), JSON.stringify(win.getNormalBounds())); } catch (e) { console.error("Could not save the window size:", e.message); }
 }
 
+const backgroundColor = () => (nativeTheme.shouldUseDarkColors ? "#1f1f20" : "#e9e7e2");
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 820, ...savedBounds(), minWidth: 480, minHeight: 420, frame: false, title: "Draft", show: false,
-    icon: path.join(ROOT, "assets/icon.png"), backgroundColor: nativeTheme.shouldUseDarkColors ? "#1f1f20" : "#e9e7e2",
+    icon: path.join(ROOT, "assets/icon.png"), backgroundColor: backgroundColor(),
     webPreferences: { preload: path.join(ROOT, "electron/preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: true },
   });
   flushed = false;
   const sendState = () => win?.webContents.send("draft:window-state", { maximized: win.isMaximized(), focused: win.isFocused(), fullScreen: win.isFullScreen() });
   for (const e of ["maximize", "unmaximize", "focus", "blur", "enter-full-screen", "leave-full-screen"]) win.on(e, sendState);
-  win.webContents.setWindowOpenHandler(({ url }) => { if (EXTERNAL.test(url)) shell.openExternal(url); return { action: "deny" }; });
+  allowOwnWindows(win, { external: (url) => { if (EXTERNAL.test(url)) shell.openExternal(url); }, background: backgroundColor });
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   watchTextMenu(win);
   win.once("ready-to-show", () => win.show());
@@ -208,6 +214,7 @@ const calls = {
   importAssets: (names) => files.importAssets(vault, obj(names)),
   reload: () => win.webContents.reload(),
   windowAction: (name) => { if (!Object.hasOwn(windowActions, name)) throw new Error("Invalid argument"); windowActions[name](); },
+  hasOtherDisplay: () => otherDisplay(win) !== null,
   setTheme: (theme) => { nativeTheme.themeSource = ["light", "dark"].includes(theme) ? theme : "system"; return nativeTheme.shouldUseDarkColors; },
   notify: (title, body) => { if (Notification.isSupported()) new Notification({ title: str(title), body: str(body), icon: path.join(ROOT, "assets/icon.png") }).show(); },
   copy: (text) => clipboard.writeText(str(text, Infinity)),

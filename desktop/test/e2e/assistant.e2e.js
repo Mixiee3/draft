@@ -129,7 +129,7 @@ test("clearing removes the conversation; closing unloads the engine", async () =
   await app.click(".menu button", "On This Computer");
   await app.waitFor("the local conversation", "document.querySelectorAll('.asked').length === 5");
   await app.click(".assistant button[aria-label=More]");
-  await app.click(".menu button", "Clear Conversation");
+  await app.click(".menu button", "Clear History");
   await app.click(".dialog .buttons button", "Clear");
   await app.waitFor("empty", "document.querySelector('.hello')");
   assert.ok(!existsSync(path.join(app.vault, "assistant", `${library().space.id}.json`)));

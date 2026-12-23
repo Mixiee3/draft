@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { ACTIONS, SCOPES } from "../core/assistant.js";
 import * as A from "./actions/assistant.js";
 import { attempt, openMenu, toast } from "./actions/feedback.js";
+import { setSettings } from "./actions/save.js";
+import { readAloud } from "./actions/speech.js";
 import { openDoc } from "./actions/tabs.js";
 import { getState, setState, useSettings, useStore } from "./store.js";
 import { Icon } from "./icons.jsx";
@@ -30,13 +32,14 @@ function Sources({ sources }) {
   return <div className="sources"><h5>Sources</h5>{sources.map((s) => <button key={s.n} type="button" onClick={() => openDoc(s.docId, s.blockId ?? null)}><span>{s.n}</span><div><b>{s.title || "Untitled"}</b><p>{s.text}</p></div></button>)}</div>;
 }
 function Message({ m }) {
+  const speaking = useStore((s) => s.assistant.speaking === m.id);
   if (m.role === "user") return <div className="asked"><p>{m.text}</p>{SCOPES[m.scope] && <small>{SCOPES[m.scope]}</small>}</div>;
   const copy = () => attempt("Could not copy", async () => { await window.draft.copy(m.text); toast("Copied"); });
   return (
     <div className={cx("said", m.failed && "failed")}>
       <Answer text={m.text} />
       {m.scope === "space" && m.sources?.length > 0 && <Sources sources={m.sources} />}
-      {!m.failed && <div className="said-actions">{A.canPlace(m) && <button type="button" className="button small" onClick={() => A.previewPlace(m)}>Insert or Replace…</button>}<button type="button" className="button small" onClick={copy}>Copy</button></div>}
+      {!m.failed && <div className="said-actions">{A.canPlace(m) && <button type="button" className="button small" onClick={() => A.previewPlace(m)}>Insert or Replace…</button>}<button type="button" className="button small" onClick={copy}>Copy</button><button type="button" className="button small" onClick={() => readAloud(m)}>{speaking ? "Stop" : "Read Aloud"}</button></div>}
     </div>
   );
 }
@@ -79,6 +82,10 @@ const ConnectCloud = () => <div className="setup"><h3>Connect OpenAI</h3><p>Add 
 
 /* ---------- Panel ---------- */
 
+const orbState = ({ streaming: s, scope, speaking }) => (!s ? (speaking ? "composing" : "breathing") : s.inThought ? "solving" : s.answer ? "composing" : scope === "space" ? "searching" : "working");
+/** What the Assistant is doing, as a small moving light. */
+const Orb = ({ a }) => <span className={`orb ${orbState(a)}`} aria-hidden="true"><i /><i /><i /></span>;
+
 function Composer({ a, local }) {
   const field = useRef(null), running = !!a.streaming;
   useEffect(() => { field.current?.focus(); }, []);
@@ -114,18 +121,19 @@ function Conversation({ a, local }) {
   );
 }
 
-export function AssistantPanel() {
+/** The conversation with its header: beside the page, or filling the window of its own. */
+export function Assistant({ floating }) {
   const a = useStore((s) => s.assistant), settings = useSettings(), space = useStore((s) => s.library.space.id), local = settings.assistantProvider !== "openai", model = A.chosenModel();
   useStore((s) => s.editorTick); // the selection decides what can be placed
   useEffect(A.followSpace, [space, settings.assistantProvider]);
-  if (!a.open) return null;
   const more = (e) => openMenu(e.currentTarget, [
     { label: "On This Computer", checked: local, run: () => A.chooseProvider("local") }, { label: "OpenAI API", checked: !local, run: () => A.chooseProvider("openai") }, "-",
-    { label: "Clear Conversation…", icon: "trash", danger: true, disabled: !a.chat?.messages.length || !!getState().readOnly, run: A.clearHistory }, { label: "Assistant Settings…", icon: "settings", run: A.openSettings },
+    { label: "Clear History for This Space", icon: "trash", danger: true, disabled: !a.chat?.messages.length || !!getState().readOnly, run: A.clearHistory }, { label: "Assistant Settings…", icon: "settings", run: A.openSettings },
   ]);
   return (
-    <aside className="assistant" aria-label="Assistant">
-      <header><Icon name="effects" size={17} /><div><b>Assistant</b><small>{local ? `Runs on this computer · ${model.name}` : `OpenAI API · ${settings.openAIModel}`}</small></div><IconButton icon="more" label="More" onClick={more} /><IconButton icon="close" label="Close (Ctrl+J)" onClick={A.toggleAssistant} /></header>
+    <aside className={cx("assistant", floating && "floating")} aria-label="Assistant">
+      <header><Orb a={a} /><div><b>Assistant</b><small>{local ? `Runs on this computer · ${model.name}` : `OpenAI API · ${settings.openAIModel}`}</small></div><IconButton icon="more" label="More" onClick={more} />
+        <IconButton icon={floating ? "sidebar" : "window"} label={floating ? "Pin to the Window" : "Float in Its Own Window"} onClick={() => setSettings({ assistantPinned: !!floating })} /><IconButton icon="close" label="Close (Ctrl+J)" onClick={A.toggleAssistant} /></header>
       {a.info && (local ? (a.info.installed.includes(model.id) && a.info.engine ? <Conversation a={a} local /> : <Install info={a.info} problem={a.problem} />) : a.info.hasKey ? <Conversation a={a} local={false} /> : <ConnectCloud />)}
     </aside>
   );

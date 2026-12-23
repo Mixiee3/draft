@@ -89,7 +89,7 @@ test("web pages and outlines are imported; a note that exists is not chosen", as
   await app.click(".import .button.primary", "Import 1");
   await onDisk("the outline", () => text(docNamed("Plan").content) === "A & Binside");
   await importFile(path.join(app.dir, "in", "list.opml"));
-  assert.match(await visible(".import"), /A note with this title exists/);
+  assert.match(await visible(".import"), /Same title exists/);
   assert.equal(await app.run("document.querySelector('.import .button.primary').disabled"), true);
   await shot("import");
   await app.press("Escape");
@@ -194,7 +194,7 @@ test("a saved style is duplicated, renamed, pinned and deleted; its documents ke
   const more = async (name, item) => { await app.click(`.style-cell button[aria-label='More for ${name}']`); await app.click(".menu button", item); };
   const mine = () => library().userStyles[0];
   await openGallery();
-  const [first] = await app.run("[...document.querySelectorAll('.style-cell > span')].map((e) => e.textContent)");
+  const [first] = await app.run("[...document.querySelectorAll('.style-cell > button')].map((e) => e.ariaLabel)");
   await more(first, "Duplicate");
   await onDisk("the copy", () => mine().name === `${first} copy`);
   await more(`${first} copy`, "Rename");
@@ -206,6 +206,7 @@ test("a saved style is duplicated, renamed, pinned and deleted; its documents ke
   await onDisk("the pin", () => mine().pinned === true);
   await shot("styles");
   await app.click(".style-cell > button[aria-label='Mine']");
+  await app.click(".style-preview .button.primary");
   await onDisk("the style in use", () => docNamed("Styled").appearance.styleId === mine().id);
   const { base } = mine();
   await app.click(".tile", "All Styles");

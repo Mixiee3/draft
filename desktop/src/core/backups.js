@@ -73,7 +73,7 @@ function notePreview(data) {
   const note = data && readNote(data);
   if (note?.state !== "ok") return ["This copy can't be read."];
   const { words, blocks } = docStats(note.doc.content), lines = plainText(note.doc.content).split("\n").filter(Boolean).slice(0, LINES);
-  return [`“${note.doc.title || "Untitled"}” · ${words} words · ${blocks} blocks`, ...lines.map((l) => l.slice(0, LINE_CHARS))];
+  return [`“${note.doc.title || "Untitled"}” · ${words} word${words === 1 ? "" : "s"} · ${blocks} block${blocks === 1 ? "" : "s"}`, ...lines.map((l) => l.slice(0, LINE_CHARS))];
 }
 
 /** A few lines that say what a backup holds. */

@@ -7,10 +7,10 @@ import { styleForDisplay } from "../../core/styles.js";
 import { DraftEditor } from "../../editor/editor.js";
 import { assetURL } from "../../editor/schema.js";
 import { getState, setState, useSettings, useStore } from "../store.js";
-import { attempt, openMenu } from "../actions/feedback.js";
-import { cropCover, openDaily, setCover, todayKey } from "../actions/library.js";
+import { openMenu } from "../actions/feedback.js";
+import { cropCover, openDaily, restoreDoc, setCover, todayKey } from "../actions/library.js";
 import { activeEditor, changeDoc, ensureDoc, flushDocs, setActiveEditor } from "../actions/save.js";
-import { goBack, openDoc, openView } from "../actions/tabs.js";
+import { closeTab, goBack, openDoc, openView } from "../actions/tabs.js";
 import { moveItems } from "../menus.js";
 import { makeHost } from "../editorhost.js";
 import { Icon } from "../icons.jsx";
@@ -55,9 +55,10 @@ function Breadcrumb({ id }) {
   if (meta.dailyDate) {
     return (
       <div className="pill crumbs">
-        <button type="button" aria-label="Previous day" onClick={() => openDaily(addDays(meta.dailyDate, -1))}><Icon name="back" size={14} /></button>
-        <button type="button" onClick={() => openView({ kind: "calendar" })}><Icon name="calendar" size={14} /> {dayLabel(meta.dailyDate, todayKey())}</button>
-        <button type="button" aria-label="Next day" onClick={() => openDaily(addDays(meta.dailyDate, 1))}><Icon name="forward" size={14} /></button>
+        <button type="button" aria-label="Previous day" onClick={() => openDaily(addDays(meta.dailyDate, -1), { inPlace: true })}><Icon name="back" size={14} /></button>
+        <button type="button" title="Open in Calendar" onClick={() => openView({ kind: "calendar", section: meta.dailyDate })}><Icon name="calendar" size={14} /> {dayLabel(meta.dailyDate, todayKey())}</button>
+        <button type="button" aria-label="Next day" onClick={() => openDaily(addDays(meta.dailyDate, 1), { inPlace: true })}><Icon name="forward" size={14} /></button>
+        {meta.dailyDate !== todayKey() && <button type="button" aria-label="Today’s note" title="Today’s note" onClick={() => openDaily(todayKey(), { inPlace: true })}><Icon name="today" size={14} /></button>}
       </div>
     );
   }
@@ -182,13 +183,24 @@ function Page({ id, doc }) {
 }
 const styleIsDark = (hex) => Number.parseInt(hex.slice(1, 3), 16) * 0.3 + Number.parseInt(hex.slice(3, 5), 16) * 0.59 + Number.parseInt(hex.slice(5, 7), 16) * 0.11 < 110;
 
+/** The tab of a note that is in Recently Deleted, or whose file is gone (RootView.swift). */
+function MissingDocument({ id }) {
+  const meta = useStore((s) => s.library.docs[id]), deleted = meta?.deletedAt != null;
+  return (
+    <div className="empty-state">
+      <Icon name={deleted ? "trash" : "doc"} size={28} />
+      <h2>{deleted ? `“${titleOf(meta)}” is in Recently Deleted` : "This note isn't available"}</h2>
+      <p>{deleted ? "Restore it to keep working, or close this tab." : "It may have been deleted permanently or its file can't be read."}</p>
+      <div className="buttons">{deleted && <button type="button" className="button primary" onClick={() => restoreDoc(id)}>Restore</button>}<button type="button" className="button" onClick={() => closeTab()}>Close Tab</button></div>
+    </div>
+  );
+}
+
 export function DocScreen({ id }) {
-  const doc = useStore((s) => s.docs[id]);
-  const [problem, setProblem] = useState(null);
+  const doc = useStore((s) => s.docs[id]), deleted = useStore((s) => s.library.docs[id]?.deletedAt != null), [missing, setMissing] = useState(false);
   useEffect(() => {
-    if (doc) return;
-    ensureDoc(id).then((d) => { if (!d) setProblem("The file for this document is missing from the vault."); }).catch((e) => { console.error(e); setProblem(e.message); });
-  }, [id]);
-  if (doc) return <Page id={id} doc={doc} />;
-  return problem ? <div className="empty-state"><Icon name="doc" size={28} /><h2>This document could not be opened</h2><p>{problem}</p><button type="button" className="button" onClick={() => attempt("Could not open the folder", () => window.draft.revealVault())}>Show Vault Folder</button></div> : null;
+    if (!doc && !deleted) ensureDoc(id).then((d) => setMissing(!d)).catch((e) => { console.error(e); setMissing(true); });
+  }, [id, deleted]);
+  if (deleted || missing) return <MissingDocument id={id} />;
+  return doc ? <Page id={id} doc={doc} /> : null;
 }

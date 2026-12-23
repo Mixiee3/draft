@@ -28,7 +28,7 @@ export function AssistantPreview({ preview: p }) {
     <Modal close={close} className="agent" label="Review the change">
       <div className="panel-head"><h3>{p.replace ? "Review the change" : "Review the text to insert"}</h3></div>
       <div className="modal-scroll">
-        {!apart && <><h5>Changes</h5><p className="words">{parts.map((x, i) => (x.kind === "same" ? x.text : x.kind === "add" ? <ins key={i}>{x.text}</ins> : <del key={i}>{x.text}</del>))}</p></>}
+        {!apart && <><h5>Changes</h5><p className="legend"><ins>Added</ins><del>Removed</del></p><p className="words">{parts.map((x, i) => (x.kind === "same" ? x.text : x.kind === "add" ? <ins key={i}>{x.text}</ins> : <del key={i}>{x.text}</del>))}</p></>}
         {apart && p.replace && <><h5>Before</h5><Answer text={p.original} /></>}
         {apart && <><h5>{p.replace ? "After" : "New text"}</h5><Answer text={p.text} /></>}
       </div>

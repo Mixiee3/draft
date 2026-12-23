@@ -8,6 +8,7 @@ import { newId } from "../../core/ids.js";
 import { getState, setState } from "../store.js";
 import { attempt, confirm, toast } from "./feedback.js";
 import { activeEditor, ensureDoc, setSettings } from "./save.js";
+import { stopSpeaking } from "./speech.js";
 import { activeView, openDoc, openView } from "./tabs.js";
 
 const ANSWER_TOKENS = 1536, NOTE_TOKENS = 640, NOTE_CHARS = 900, SOURCES = 10, SOURCE_CHARS = 900, PAINT_MS = 60, EDITOR_MS = 3_000;
@@ -42,7 +43,7 @@ export function watchAssistant() {
   });
 }
 export async function toggleAssistant() {
-  if (now().open) { stopAnswer(); set({ open: false }); await attempt("Assistant", api.assistantUnload); return; }
+  if (now().open) { stopAnswer(); stopSpeaking(); set({ open: false }); await attempt("Assistant", api.assistantUnload); return; }
   set({ open: true, notice: null, scope: !openDocId() ? "space" : activeEditor()?.editor.textRange() ? "selection" : "document" });
   await Promise.all([refreshInfo(), syncChat()]);
 }

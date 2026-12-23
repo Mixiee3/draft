@@ -10,10 +10,10 @@ const CALLS = [
   "assistantSaveKey", "assistantRemoveKey", "loadChat", "saveChat", "deleteChat",
   "spelling", "spellingOn", "spellingDownload", "spellingFix", "spellingLearn", "editAction",
   "openReadOnly", "checkVault", "previewRepair", "repairVault", "previewRebuild", "rebuildLibrary", "undoRepair", "lastRepair", "createArchive", "restoreArchive", "checkUpdate", "downloadUpdate", "cancelUpdate", "installUpdate", "pickNotes", "importAssets", "reload",
-  "assets", "backups", "previewBackup", "showBackup", "trashBackups", "restoreBackup", "validateMigration", "previewRollback", "rollBack",
+  "assets", "backups", "previewBackup", "showBackup", "trashBackups", "restoreBackup", "checkAssets", "recoverAssets", "showMade", "validateMigration", "previewRollback", "rollBack",
   "restartSafe", "showNotices", "showLog", "reportText", "reportScreenshot", "saveReport", "showReport",
   "searchImages", "webImage", "linkPreview",
-  "windowAction", "setTheme", "notify", "copy", "flushed",
+  "windowAction", "hasOtherDisplay", "setTheme", "notify", "copy", "flushed",
 ];
 const EVENTS = ["flush", "window-state", "system-dark", "assistant", "text-menu", "open-link", "update"];
 

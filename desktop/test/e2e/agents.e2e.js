@@ -160,7 +160,7 @@ test("deleting needs the permission, which the user gives in Settings", async ()
   await assert.rejects(remove, /Settings › Agents/);
   await app.press("ctrl+,");
   await app.click(".settings-tabs button, .row", "Agents");
-  await app.click("[aria-label='Destructive for Robot']");
+  await app.click("[aria-label='Destructive changes for Robot']");
   await onDisk("the permission", () => library().settings.agentPermissions.Robot.destructive === true);
   const { request_id } = await remove();
   await review("Remove it");

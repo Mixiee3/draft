@@ -18,7 +18,7 @@ import { watchSync } from "./actions/sync.js";
 import { activeView, openDoc } from "./actions/tabs.js";
 import { watchUpdates } from "./actions/updates.js";
 import { getState, setState, useStore } from "./store.js";
-import { handleShortcut } from "./shortcuts.js";
+import { handleEarly, handleShortcut } from "./shortcuts.js";
 import { applyTheme } from "./theme.js";
 import { Overlays } from "./overlays.jsx";
 import { App, WindowControls } from "./shell.jsx";
@@ -52,6 +52,7 @@ async function start() {
   if (library) {
     const view = activeView(library);
     if (view.kind === "doc") await attempt("Could not open the document", () => ensureDoc(view.docId));
+    addEventListener("keydown", handleEarly, true);
     addEventListener("keydown", handleShortcut);
     purgeExpired();
     attempt("Could not start sync", watchSync);

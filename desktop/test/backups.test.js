@@ -46,7 +46,7 @@ test("the catalog names every kind of backup, newest first", async () => {
 
   const health = await backupHealth(v.dir, items);
   assert.deepEqual([health.items, health.notesWithVersions, health.unreadable], [items.length, 1, []]);
-  assert.match((await previewBackup(v.dir, kind("history/d_a")))[0], /“A” · 1 words · 1 blocks/);
+  assert.match((await previewBackup(v.dir, kind("history/d_a")))[0], /“A” · 1 word · 1 block/);
   assert.match((await previewBackup(v.dir, kind(`backups/${folder}`)))[0], /Applied · 1 files saved, 0 created/);
   assert.deepEqual(await previewBackup(v.dir, kind("backups/unused-")), ["1 files", "• a.png"]);
   assert.match((await previewBackup(v.dir, kind("backups/2026-01-02")))[0], /not readable as a library/);

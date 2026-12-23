@@ -2,6 +2,7 @@
 import { applyDerived, ensureBlockIds, reId, walk } from "../../core/blocks.js";
 import * as days from "../../core/days.js";
 import { newId, nowMs } from "../../core/ids.js";
+import { assetNames } from "../../core/importing.js";
 import * as L from "../../core/library.js";
 import { ALL_VIEW, applySpaceSettings, emptyDoc, makeTab, spaceScoped } from "../../core/model.js";
 import { builtInTemplate, templateBlocks } from "../../core/templates.js";
@@ -232,18 +233,28 @@ export async function saveVersion(id) {
   const saved = await attempt("Could not save a version", async () => { await api.snapshotNow(await ensureDoc(id), "manual"); return true; });
   if (saved) toast("Version saved");
 }
+/** Puts a whole version into the note; in an open one as a single step that Ctrl+Z takes back. */
+function putVersion(id, { title, content, appearance }) {
+  const open = activeEditor();
+  if (open?.id !== id) { changeDoc(id, { title, content, appearance }); return; }
+  open.editor.replaceAll(content, appearance);
+  changeDoc(id, { title, appearance });
+}
 export async function restoreVersion(id, name) {
+  if (!writable()) return;
   await flushDocs();
-  const done = await attempt("Could not restore the version", async () => {
+  const before = await attempt("Could not restore the version", async () => {
     const [current, old] = [await ensureDoc(id), await api.loadSnapshot(id, name)];
     await api.snapshotNow(current, "before-restore");
-    changeDoc(id, { title: old.title, content: ensureBlockIds(old.content), appearance: old.appearance });
+    await api.recoverAssets(assetNames([old]));
+    putVersion(id, { ...old, content: ensureBlockIds(old.content) });
     await flushDocs();
-    return true;
+    return current;
   });
-  if (!done) return;
+  if (!before) return;
   setState({ overlay: null });
-  toast("Version restored. The one before it is kept in the history.");
+  const at = Number(/^\d+/.exec(name)?.[0]);
+  toast(`Restored the version from ${new Date(at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}. The version before it was saved.`, { label: "Undo", run: () => putVersion(id, before) });
 }
 
 /* ---------- Appearance ---------- */

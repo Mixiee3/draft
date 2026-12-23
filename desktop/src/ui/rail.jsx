@@ -10,6 +10,8 @@ import { openDoc, openDocFrom, openFromRail, openView } from "./actions/tabs.js"
 import { docMenu, folderMenu } from "./menus.js";
 import { Icon } from "./icons.jsx";
 import { cx, IconButton, px } from "./widgets.jsx";
+import { toggleFocus } from "./actions/appmenu.js";
+import { showSettings } from "./views/settings-parts.jsx";
 import { toggleRail, WindowControls } from "./shell.jsx";
 
 export function RailTop({ children }) {
@@ -22,6 +24,13 @@ export function Row({ icon, iconColor, label, hint, active, depth = 0, trailing,
       <Icon name={icon} size={15} style={iconColor ? { color: iconColor } : undefined} /><span className="label">{label}</span>{hint && <span className="hint">{hint}</span>}{trailing}
     </div>
   );
+}
+
+/** Beside a document the sidebar shows its outline or the folders (RailView.swift). */
+export function RailChoice() {
+  const folders = useStore((s) => s.railShowsFolders);
+  const show = (railShowsFolders) => () => setState({ railShowsFolders });
+  return <IconButton icon={folders ? "folder" : "toc"} label="Choose what the sidebar shows" onClick={(e) => openMenu(e.currentTarget, [{ label: "Document", checked: !folders, run: show(false) }, { label: "Folders", checked: folders, run: show(true) }, "-", { label: "Focus Mode", icon: "cursor", hint: "Ctrl+Shift+F", run: toggleFocus }])} />;
 }
 
 const DOC_MIME = "application/x-draft-doc";
@@ -70,10 +79,10 @@ function Tags({ lib, view, tags }) {
 }
 
 function spaceMenu(lib) {
-  return [...lib.spaces.map((s) => ({ label: s.id === lib.space.id ? lib.space.name : s.name, checked: s.id === lib.space.id, run: () => A.switchSpace(s.id) })), "-", { label: "Rename Space…", icon: "pencil", run: A.renameSpace }, { label: "New Space…", icon: "plus", run: A.createSpace }];
+  return [...lib.spaces.map((s) => ({ label: s.id === lib.space.id ? lib.space.name : s.name, checked: s.id === lib.space.id, run: () => A.switchSpace(s.id) })), "-", { label: "Rename Space…", icon: "pencil", run: A.renameSpace }, { label: "New Space…", icon: "plus", run: A.createSpace }, { label: "Space Settings…", icon: "settings", run: () => showSettings("space") }];
 }
 
-export function LibraryRail({ view, onBack }) {
+export function LibraryRail({ view }) {
   const sync = useStore((x) => x.sync);
   const lib = useStore((s) => s.library), index = useStore((s) => s.index);
   const live = new Set(liveDocs(lib).map((m) => m.id));
@@ -84,7 +93,7 @@ export function LibraryRail({ view, onBack }) {
   const sections = { starred: <Starred key="s" lib={lib} view={view} />, folders: <Folders key="f" lib={lib} view={view} />, tags: <Tags key="t" lib={lib} view={view} tags={tags} /> };
   return (
     <>
-      <RailTop>{onBack && <IconButton icon="toc" label="Show document outline" onClick={onBack} />}</RailTop>
+      <RailTop>{view.kind === "doc" && <RailChoice />}</RailTop>
       <button type="button" className="space" onClick={(e) => openMenu(e.currentTarget, spaceMenu(lib))}><span className="space-badge">{lib.space.name.slice(0, 1).toUpperCase()}</span><b>{lib.space.name}</b><Icon name="updown" size={12} /></button>
       <nav className="rail-scroll">
         <Row icon="allDocs" label="All Docs" active={view.kind === "all"} onOpen={() => openFromRail({ kind: "all" })} />
@@ -94,7 +103,8 @@ export function LibraryRail({ view, onBack }) {
         {!hidden.has("tasks") && <Row icon="tasks" label="Tasks" hint={due || null} active={view.kind === "tasks"} onOpen={() => openFromRail({ kind: "tasks" })} />}
         {lib.settings.sidebarOrder.filter((s) => !hidden.has(s)).map((s) => sections[s])}
         <div className="rail-gap" />
-        <Row icon="trash" label="Recently Deleted" active={view.kind === "trash"} onOpen={() => openFromRail({ kind: "trash" })} />
+        {!hidden.has("shared") && <Row icon="shared" label="Shared with Me" active={view.kind === "shared"} onOpen={() => openFromRail({ kind: "shared" })} />}
+        {!hidden.has("trash") && <Row icon="trash" label="Recently Deleted" active={view.kind === "trash"} onOpen={() => openFromRail({ kind: "trash" })} />}
       </nav>
       <div className="storage"><b><Icon name={sync.on ? "sync" : "drive"} size={14} /> {!sync.on ? "Stored on this computer" : sync.error ? "Sync stopped" : sync.busy ? "Syncing…" : "Synced"}</b><p>{live.size} document{live.size === 1 ? "" : "s"} · plain files you own. No account, no cloud.</p><button type="button" onClick={() => attempt("Could not open the folder", () => window.draft.revealVault())}>Show in Files</button></div>
       <div className="rail-foot">

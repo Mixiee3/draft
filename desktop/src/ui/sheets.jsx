@@ -6,7 +6,8 @@ import { includesFolded } from "../core/text.js";
 import { getState, setState, useStore } from "./store.js";
 import { attempt } from "./actions/feedback.js";
 import { importNotes } from "./actions/import.js";
-import { flushDocs } from "./actions/save.js";
+import { activeEditor, flushDocs } from "./actions/save.js";
+import { openOwnWindow } from "./ownwindow.js";
 import { SHORTCUT_LIST } from "./shortcutlist.js";
 import { Icon } from "./icons.jsx";
 import { Modal } from "./modal.jsx";
@@ -17,7 +18,14 @@ const close = () => setState({ overlay: null });
 /* ---------- Present ---------- */
 
 const NEXT = ["ArrowRight", "ArrowDown", " ", "Enter", "PageDown"], BEFORE = ["ArrowLeft", "ArrowUp", "PageUp", "Backspace"];
-export async function present(docId) { await flushDocs(); setState({ panel: null, overlay: { kind: "present", docId } }); }
+/** Shows the slides over the notes, or on a second display when there is one. */
+export async function present(docId) {
+  await flushDocs();
+  let own = null;
+  const end = () => { own.close(); window.focus(); activeEditor()?.editor.view.focus(); };
+  if (await attempt("Could not look for a second display", window.draft.hasOtherDisplay)) own = openOwnWindow({ name: "draft-present", title: "Draft", content: () => <Slides docId={docId} end={end} /> });
+  if (own) own.window.focus(); else setState({ panel: null, overlay: { kind: "present", docId } });
+}
 
 /** Fills the screen while it is shown and gives the window its old size back. */
 function useFullScreen() {
@@ -31,13 +39,16 @@ function useFullScreen() {
 const Line = ({ line }) => <p className={`slide-${line.kind}`} style={{ marginLeft: `${line.depth * 1.6}em` }}>{["task", "done"].includes(line.kind) && <Icon name={line.kind === "done" ? "squareCheck" : "square"} size="0.9em" />}<span>{line.text}</span></p>;
 
 export function Present({ docId }) {
+  useFullScreen();
+  return <Slides docId={docId} end={close} />;
+}
+function Slides({ docId, end }) {
   const doc = useStore((s) => s.docs[docId]), styles = useStore((s) => s.library.userStyles), [at, setAt] = useState(0), ref = useRef(null);
   const slides = useMemo(() => slidesOf(doc.content, doc.title || "Untitled"), [doc]), look = resolveStyle(doc.appearance, styles);
-  useFullScreen();
   useEffect(() => { ref.current.focus(); }, []);
   const go = (d) => setAt((i) => Math.min(Math.max(0, i + d), slides.length - 1));
   const keys = (e) => {
-    if (NEXT.includes(e.key)) go(1); else if (BEFORE.includes(e.key)) go(-1); else if (e.key === "Escape") close(); else return;
+    if (NEXT.includes(e.key)) go(1); else if (BEFORE.includes(e.key)) go(-1); else if (e.key === "Escape") end(); else return;
     e.preventDefault(); e.stopPropagation();
   };
   const slide = slides[Math.min(at, slides.length - 1)];
@@ -65,15 +76,18 @@ export function ShortcutsSheet() {
 /* ---------- Import ---------- */
 
 export function ImportPreview({ notes, folders, styles, unreadable }) {
-  const [chosen, setChosen] = useState(() => new Set(notes.filter((n) => !n.exists).map((n) => n.doc.id)));
+  const doubles = notes.filter((n) => n.exists).map((n) => n.doc.id), [chosen, setChosen] = useState(() => new Set(notes.map((n) => n.doc.id).filter((id) => !doubles.includes(id))));
   const toggle = (id) => setChosen((s) => { const next = new Set(s); if (!next.delete(id)) next.add(id); return next; });
+  const skip = (e) => { const { checked } = e.currentTarget; setChosen((s) => new Set(checked ? [...s].filter((id) => !doubles.includes(id)) : [...s, ...doubles])); };
   const picked = notes.filter((n) => chosen.has(n.doc.id));
   return (
     <Modal close={close} className="import" label="Import Preview">
-      <div className="panel-head"><h3>Import {notes.length} note{notes.length === 1 ? "" : "s"}</h3><IconButton icon="close" label="Close" onClick={close} /></div>
-      <div className="modal-scroll"><div className="sheet">{notes.map(({ doc, exists }) => <label key={doc.id} className="option"><input type="checkbox" checked={chosen.has(doc.id)} onChange={() => toggle(doc.id)} /><div><b>{doc.title || "Untitled"}</b>{exists && <p>A note with this title exists.</p>}</div></label>)}</div></div>
-      {unreadable > 0 && <p className="panel-note">{unreadable} note{unreadable === 1 ? "" : "s"} could not be read and will be left out.</p>}
-      <div className="buttons"><button type="button" className="button" onClick={close}>Cancel</button><button type="button" className="button primary" disabled={!picked.length} onClick={() => importNotes(picked, { folders, styles })}>Import{picked.length ? ` ${picked.length}` : ""}</button></div>
+      <div className="panel-head"><h3>Import Preview</h3><IconButton icon="close" label="Close" onClick={close} /></div>
+      <p className="panel-note">Notes: {notes.length} · Folders: {folders.length}. Nothing is added until you click Import.</p>
+      <div className="modal-scroll"><div className="sheet">{notes.map(({ doc, exists }) => <label key={doc.id} className="option"><input type="checkbox" checked={chosen.has(doc.id)} onChange={() => toggle(doc.id)} /><div><b>{doc.title || "Untitled"}</b></div>{exists && <span className="double"><Icon name="copy" size={12} /> Same title exists</span>}</label>)}</div></div>
+      {doubles.length > 0 && <label className="check-label"><input type="checkbox" checked={!doubles.some((id) => chosen.has(id))} onChange={skip} /> Skip {doubles.length} note{doubles.length === 1 ? "" : "s"} whose title already exists in this Space</label>}
+      {unreadable > 0 && <p className="fact warn"><Icon name="warning" size={14} /><span>{unreadable} note{unreadable === 1 ? "" : "s"} could not be read and will be left out.</span></p>}
+      <div className="buttons"><button type="button" className="button" onClick={close}>Cancel</button><button type="button" className="button primary" disabled={!picked.length} onClick={() => importNotes(picked, { folders, styles })}>Import {picked.length} Note{picked.length === 1 ? "" : "s"}</button></div>
     </Modal>
   );
 }

@@ -119,7 +119,7 @@ export class DraftEditor {
   syncLook(look) { if (this.look !== look) this.view.dispatch(this.state.tr.setDocAttribute("_look", look).setMeta("addToHistory", false)); }
   content() { return pmToDraft(this.state.doc); }
   /** Puts in changed content as one undo step. */
-  replaceAll(content) { const { doc, tr } = this.state; ownStep((t) => this.view.dispatch(t))(tr.replaceWith(0, doc.content.size, draftToPM(content).content)); }
+  replaceAll(content, look = this.look) { const { doc, tr } = this.state; ownStep((t) => this.view.dispatch(t))(tr.replaceWith(0, doc.content.size, draftToPM(content).content).setDocAttribute("_look", look)); }
   /** The selection widened to whole top-level blocks, or everything. Null when nothing is selected. */
   textRange(all = false) {
     const { doc, selection } = this.state;
@@ -303,6 +303,7 @@ export class DraftEditor {
   }
   copyBlockLink() { const id = this.selectedBlocks().firstChild?.attrs.id ?? this.state.selection.$from.parent.attrs.id; if (id) this.host.copyLink(id); }
 
+  insertSeparator(variant) { this.exec(T.insertBlock(N.horizontalRule.create({ variant }))); }
   insertCollection() { this.exec(T.insertBlock(N.collection.create({ data: starterCollection() }))); }
 
   async insertPage(presentation) {

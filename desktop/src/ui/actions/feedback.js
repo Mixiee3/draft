@@ -15,9 +15,9 @@ export function hideToast() { clearTimeout(timer); setState({ toast: null }); }
 export function openMenu(at, items) {
   at.preventDefault?.();
   at.stopPropagation?.();
-  const el = at instanceof Element ? at : null;
+  const el = at.getBoundingClientRect ? at : null, page = (el ?? at.currentTarget)?.ownerDocument ?? document;
   const r = el ? el.getBoundingClientRect() : at.clientX != null ? { left: at.clientX, right: at.clientX, top: at.clientY, bottom: at.clientY } : at;
-  setState({ menu: { rect: { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, items: items.filter(Boolean) } });
+  setState({ menu: { page, rect: { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, items: items.filter(Boolean) } });
 }
 export const closeMenu = () => { if (getState().menu) setState({ menu: null }); };
 

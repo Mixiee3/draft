@@ -58,3 +58,6 @@ export function handleShortcut(e) {
   closeMenu();
   run();
 }
+/** The editor would read these as Ctrl+Alt+1 and 2, its heading keys, wherever Shift is what types a digit. */
+const BEFORE_EDITOR = new Set(["ctrl+alt+shift+1", "ctrl+alt+shift+2"]);
+export const handleEarly = (e) => { if (BEFORE_EDITOR.has(shortcutOf(e))) { handleShortcut(e); if (e.defaultPrevented) e.stopPropagation(); } };

@@ -12,7 +12,7 @@ import { setTaskChecked } from "../core/blocks.js";
 import { openTarget } from "./editorhost.js";
 import { Icon } from "./icons.jsx";
 import { Checkbox, IconButton, MiniPage, Segmented } from "./widgets.jsx";
-import { RailTop, Row } from "./rail.jsx";
+import { RailChoice, RailTop, Row } from "./rail.jsx";
 
 const PANES = [{ id: "toc", icon: "toc", title: "Table of Contents" }, { id: "backlinks", icon: "backlink", title: "Backlinks" }, { id: "tasks", icon: "taskCheck", title: "Tasks" }, { id: "attachments", icon: "paperclip", title: "Attachments" }, { id: "find", icon: "findDoc", title: "Find in Document" }];
 const SAVE_TEXT = { saving: "Saving…", error: "Not saved" };
@@ -69,12 +69,12 @@ function Find({ id }) {
   );
 }
 
-export function DocRail({ id, onBrowse }) {
+export function DocRail({ id }) {
   const doc = useStore((s) => s.docs[id]), meta = useStore((s) => s.library.docs[id]), save = useStore((s) => s.save[id]), pane = useStore((s) => s.railPane);
   const Pane = { toc: Contents, backlinks: Backlinks, tasks: Tasks, attachments: Attachments, find: Find }[pane];
   return (
     <>
-      <RailTop><IconButton icon="allDocs" label="Show the library sidebar" onClick={onBrowse} /></RailTop>
+      <RailTop><RailChoice /></RailTop>
       <div className="doc-head"><MiniPage meta={meta} /><div><b>{titleOf(meta)}</b><span className={save === "error" ? "bad" : ""}>Edited {relativeTime(meta.updatedAt)} · {SAVE_TEXT[save] ?? "Saved"}</span></div></div>
       <Segmented label="Sidebar" value={pane} options={PANES} onChange={(p) => setState({ railPane: p })} />
       <h4 className="rail-title">{PANES.find((p) => p.id === pane).title}</h4>

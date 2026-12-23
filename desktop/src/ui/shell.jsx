@@ -1,5 +1,4 @@
 // The window: rail on the left, tab strip with window controls, and the active tab's screen.
-import { useState } from "preact/hooks";
 import { isDark } from "../core/color.js";
 import { findBlock } from "../core/blocks.js";
 import { collectionOf } from "../core/collections.js";
@@ -20,7 +19,8 @@ import { DocScreen } from "./views/document.jsx";
 import { LibraryScreen } from "./views/library.jsx";
 import { CollectionScreen } from "./views/collection.jsx";
 import { CalendarScreen, TagScreen, TasksScreen } from "./views/planner.jsx";
-import { AssistantPanel } from "./assistant.jsx";
+import { Assistant } from "./assistant.jsx";
+import { AssistantWindow } from "./assistantwindow.jsx";
 import { toggleAssistant } from "./actions/assistant.js";
 import { Overlays } from "./overlays.jsx";
 import { CrashCard } from "./startup.jsx";
@@ -28,7 +28,7 @@ import { TourLayer } from "./tour.jsx";
 import { openAppMenu } from "./actions/appmenu.js";
 
 const VIEW_NAMES = { all: "All Docs", unsorted: "Unsorted", starred: "Starred", trash: "Recently Deleted", settings: "Settings", tasks: "Tasks", calendar: "Calendar", shared: "Shared with Me" };
-const VIEW_ICONS = { all: "home", unsorted: "inbox", starred: "star", trash: "trash", settings: "settings", tasks: "tasks", calendar: "calendar", folder: "folder", tag: "hash", doc: "doc", collection: "collection" };
+const VIEW_ICONS = { all: "home", unsorted: "inbox", starred: "star", trash: "trash", settings: "settings", tasks: "tasks", calendar: "calendar", folder: "folder", tag: "hash", doc: "doc", collection: "collection", shared: "shared" };
 
 export function viewTitle(lib, view) {
   if (view.kind === "doc") return titleOf(lib.docs[view.docId]);
@@ -92,7 +92,7 @@ function Screen({ view }) {
     case "doc": return <DocScreen key={view.docId} id={view.docId} />;
     case "settings": return <SettingsScreen />;
     case "tasks": return <TasksScreen />;
-    case "calendar": return <CalendarScreen />;
+    case "calendar": return <CalendarScreen key={view.section ?? ""} day={view.section} />;
     case "collection": return <CollectionScreen key={`${view.docId}:${view.section}`} docId={view.docId} blockId={view.section} />;
     case "tag": return <TagScreen key={view.tag} tag={view.tag} />;
     default: return <LibraryScreen key={`${view.kind}:${view.folderId ?? ""}`} view={view} />;
@@ -100,17 +100,15 @@ function Screen({ view }) {
 }
 
 function Rail({ view }) {
-  const [browse, setBrowse] = useState(null); // a document tab can show the library rail instead
-  const showLibrary = browse === view.docId;
+  const folders = useStore((s) => s.railShowsFolders); // a document tab can show the library rail instead
   if (view.kind === "settings") return <SettingsRail />;
-  if (view.kind === "doc" && !showLibrary) return <DocRail id={view.docId} onBrowse={() => setBrowse(view.docId)} />;
-  return <LibraryRail view={view} onBack={view.kind === "doc" ? () => setBrowse(null) : null} />;
+  return view.kind === "doc" && !folders ? <DocRail id={view.docId} /> : <LibraryRail view={view} />;
 }
 
 export function App() {
   const lib = useStore((s) => s.library), dark = useStore((s) => s.dark), readOnly = useStore((s) => s.readOnly), railOpen = useStore((s) => s.railOpen);
   useStore((s) => `${s.focusMode}`);
-  const width = useStore((s) => s.width);
+  const width = useStore((s) => s.width), assistantOpen = useStore((s) => s.assistant.open);
   const view = activeView(lib);
   const doc = useStore((s) => (view.kind === "doc" ? s.docs[view.docId] : null));
   const hidden = railHidden(getState());
@@ -126,7 +124,7 @@ export function App() {
         <CrashCard />
         <section className="screen"><Screen view={view} /></section>
       </main>
-      <AssistantPanel />
+      {assistantOpen && (lib.settings.assistantPinned ? <Assistant /> : <AssistantWindow />)}
       <Overlays />
       <TourLayer />
     </div>

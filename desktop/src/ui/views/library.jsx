@@ -6,15 +6,17 @@ import { chooseImport } from "../actions/import.js";
 import { isEmptyQuery, parseQuery, QueryError, search } from "../../core/search.js";
 import { styleForDisplay } from "../../core/styles.js";
 import { getState, setState, useStore } from "../store.js";
-import { openMenu } from "../actions/feedback.js";
+import { attempt, openMenu } from "../actions/feedback.js";
 import * as A from "../actions/library.js";
 import { exportMarkdown, exportSite } from "../actions/export.js";
 import { setSettings } from "../actions/save.js";
+import { exportAll } from "../actions/appmenu.js";
 import { goBack, openDocFrom, openDoc, openView } from "../actions/tabs.js";
 import { docMenu, folderMenu } from "../menus.js";
 import { dragDoc } from "../rail.jsx";
 import { viewTitle } from "../shell.jsx";
 import { Icon } from "../icons.jsx";
+import { showSettings } from "./settings-parts.jsx";
 import { cx, IconButton, px, Segmented } from "../widgets.jsx";
 
 const LAYOUTS = [{ id: "gallery", icon: "gallery", title: "Gallery" }, { id: "grid", icon: "grid", title: "Grid" }, { id: "list", icon: "listView", title: "List" }];
@@ -82,8 +84,7 @@ function Results({ text, regex, docs }) {
   const { hits, error } = useMemo(() => {
     try { return { hits: search(parseQuery(text, { regex }), docs, { index }) }; } catch (e) { if (e instanceof QueryError) return { error: e.message, hits: [] }; throw e; }
   }, [text, regex, docs, index]);
-  if (error) return <div className="empty-state"><h2>{error}</h2><p>Turn off “.*” to search for the text itself.</p></div>;
-  if (!hits.length) return <div className="empty-state"><Icon name="search" size={28} /><h2>No matches</h2><p>Try fewer words. You can also use "a phrase", -word, #tag, in:title, before:2026-01-01 or link:title.</p></div>;
+  if (error || !hits.length) return <div className="empty-state"><Icon name="search" size={28} /><h2>No matches</h2><p>{error ? `${error.replace(/[.\s]+$/, "")}. Check the brackets and escapes, or turn off .* to search for the words.` : `No documents match “${text}”.`}</p></div>;
   return <div className="results">{hits.slice(0, PAGE_SIZE).map((h) => <div key={h.meta.id} className="result" {...opens(h.meta.id)}><b>{titleOf(h.meta)}</b><Snippet {...h} /><small>{folderPath(lib, h.meta.folderId).at(-1)?.name ?? "Unsorted"} · {relativeTime(h.meta.updatedAt)}{h.count > 1 ? ` · ${h.count} matches` : ""}</small></div>)}</div>;
 }
 
@@ -94,16 +95,21 @@ function SearchField({ text, regex, close }) {
   return <div className="field search"><Icon name="search" size={14} /><input ref={ref} value={value} placeholder="Search documents" aria-label="Search documents" onInput={(e) => type(e.currentTarget.value)} onKeyDown={(e) => e.key === "Escape" && close()} /><button type="button" title="Use a regular expression" aria-pressed={regex} className={cx("regex", regex && "on")} onClick={() => setState({ searchRegex: !regex })}>.*</button><IconButton icon="close" size={13} label="Close search" onClick={close} /></div>;
 }
 
-const EMPTY = { trash: ["trash", "Nothing here", `Deleted documents stay for ${TRASH_DAYS} days.`], starred: ["star", "No starred documents", "Star a document to keep it close."], default: ["doc", "No documents yet", "Press Ctrl+N to start writing."] };
+const SHARED = "Draft is local-first: nothing is shared with you yet. Sharing and collaboration are planned for v2.0, after sync (v1.x).";
+const EMPTY = {
+  trash: ["trash", "Nothing here", `Deleted documents stay for ${TRASH_DAYS} days.`], starred: ["star", "No starred documents", "Star a document to keep it close."], shared: ["shared", "Nothing shared", SHARED],
+  unsorted: ["doc", "No documents yet", "Any documents you haven't moved into a folder will appear here."], folder: ["folder", "No documents yet", "This folder is empty. Press Ctrl+N to write something here."],
+  default: ["doc", "No documents yet", "No documents yet. Press Ctrl+N to start writing."],
+};
 function EmptyView({ kind }) {
   const [icon, title, text] = EMPTY[kind] ?? EMPTY.default;
-  return <div className="empty-state"><Icon name={icon} size={28} /><h2>{title}</h2><p>{text}</p>{!EMPTY[kind] && <button type="button" className="button" onClick={() => A.createDoc()}>New Document</button>}</div>;
+  return <div className="empty-state"><Icon name={icon} size={28} /><h2>{title}</h2><p>{text}</p></div>;
 }
 
 export const openSearch = () => setState({ searchOpen: true });
 export function LibraryScreen({ view }) {
   const lib = useStore((s) => s.library), text = useStore((s) => s.search), regex = useStore((s) => s.searchRegex), searching = useStore((s) => !!s.searchOpen);
-  const { libraryView: layout, sort } = lib.settings, trash = view.kind === "trash", home = lib.activeTabId === lib.tabs[0].id;
+  const { libraryView: layout, sort } = lib.settings, trash = view.kind === "trash", plain = trash || view.kind === "shared", home = lib.activeTabId === lib.tabs[0].id;
   const docs = useMemo(() => sortDocs(docsInView(lib, view), sort), [lib.docs, lib.settings, lib.space, lib.folders, view.kind, view.folderId]);
   const folders = view.kind === "folder" ? childFolders(lib, view.folderId) : [];
   const all = useMemo(() => (view.kind === "all" ? liveDocs(lib) : docs), [docs, view.kind]);
@@ -112,20 +118,21 @@ export function LibraryScreen({ view }) {
   useEffect(() => () => setState({ search: "", searchOpen: false }), []);
   const folder = lib.folders.find((f) => f.id === view.folderId);
   const more = [
-    ...(folder ? [...folderMenu(folder).slice(1), "-"] : []), { label: "New from Template…", icon: "template", hint: "Ctrl+Alt+N", run: () => setState({ overlay: { kind: "templates" } }) }, "-", { label: "Import…", icon: "upload", hint: "Ctrl+Shift+I", run: chooseImport },
+    ...(folder ? [...folderMenu(folder).slice(1), "-"] : []), { label: "New from Template…", icon: "template", hint: "Ctrl+Alt+N", run: () => setState({ overlay: { kind: "templates" } }) }, { label: "New Folder", icon: "folderPlus", hint: "Ctrl+Shift+N", run: () => A.createFolder() }, "-", { label: "Export All as Markdown…", icon: "markdown", run: exportAll }, { label: "Import…", icon: "upload", hint: "Ctrl+Shift+I", run: chooseImport },
     { label: "Export These as Markdown…", icon: "markdown", disabled: !docs.length || trash, run: () => exportMarkdown(docs.map((m) => m.id), viewTitle(lib, view), true) },
     { label: "Export These as a Website…", icon: "globe", disabled: !docs.length || trash, run: () => exportSite(docs.map((m) => m.id), viewTitle(lib, view)) },
+    "-", { label: "Show Data Folder in Files", icon: "drive", run: () => attempt("Could not open the folder", () => window.draft.revealVault()) }, { label: "Stats", icon: "stats", run: () => showSettings("stats") },
     ...(trash ? ["-", { label: "Delete All Permanently…", icon: "trash", danger: true, disabled: !docs.length, run: A.emptyTrash }] : []),
   ];
   return (
     <div className="library">
       <header className="lib-head">
         {!home && <IconButton icon="back" label="Back (Ctrl+[)" className="round" onClick={goBack} />}
-        {!trash && <IconButton icon="plus" label="New document (Ctrl+N)" className="round" onClick={() => A.createDoc()} />}
+        {!plain && <IconButton icon="plus" label="New document (Ctrl+N)" className="round" onClick={() => A.createDoc()} />}
         <h1>{viewTitle(lib, view)}</h1><span className="spacer" />
         {searching && <SearchField text={text} regex={regex} close={() => setState({ searchOpen: false, search: "" })} />}
-        <Segmented label="Layout" value={layout} options={LAYOUTS} onChange={(libraryView) => setSettings({ libraryView })} />
-        <IconButton icon="sort" label="Sort" onClick={(e) => openMenu(e.currentTarget, sortMenu(sort))} /><IconButton icon="more" label="More" onClick={(e) => openMenu(e.currentTarget, more)} />
+        {!plain && <><Segmented label="Layout" value={layout} options={LAYOUTS} onChange={(libraryView) => setSettings({ libraryView })} />
+        <IconButton icon="sort" label="Sort" onClick={(e) => openMenu(e.currentTarget, sortMenu(sort))} /></>}<IconButton icon="more" label="More" onClick={(e) => openMenu(e.currentTarget, more)} />
         {!searching && <IconButton icon="search" label="Search (Ctrl+F)" onClick={openSearch} />}
       </header>
       <div className="lib-scroll">
