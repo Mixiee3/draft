@@ -1,7 +1,7 @@
 // Shown once after an update, by version.
 export const NOTES = {
   "0.3.0": {
-    title: "Everything Draft for Mac has",
+    title: "Caught up with Draft for Mac",
     points: [
       "A tour, searchable Help, a Privacy page and a menu with every command (F10).",
       "Recovery: check, repair and undo; browse attachments and backups; Safe Mode.",
